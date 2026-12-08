@@ -1,0 +1,82 @@
+{
+  "adaptive_lower_bound": {
+    "D": 131072,
+    "N": 20956,
+    "R_lower_decimal": "4.236396767199039",
+    "R_lower_exact": "568599549/134217728",
+    "argmin_pair": [
+      2880,
+      4061
+    ],
+    "certificate_file": "cert_adaptive_T20_int32.npz",
+    "depth_max": 20,
+    "depth_min": 9,
+    "elapsed_s": 72.72,
+    "entry_max": 216918,
+    "entry_min": -295222,
+    "exactness_threshold": 4503599627370496,
+    "max_col_norm_sq": 121226276485,
+    "min_int_slack": 291122969088,
+    "prefix_tree_verified": true,
+    "random_pairs_int_checked": 200,
+    "rank": 192
+  },
+  "artifact_sha256": {
+    "cert_U_B15_int32.npy": "6816ff59496d938f5f9be88a203dcd832341cb903c0c524ecf2a4e9b1a510ee8",
+    "cert_adaptive_T20_int32.npz": "43472708e62c8f369c5073c48d7ef274efb9bb309201b599418468b08498f769",
+    "policy_R29_int.tsv": "2c378e1cf5e1490a514a624b8db35effc955809845572b06725daf8440d48890"
+  },
+  "bracket": {
+    "R_lower_exact": "568599549/134217728",
+    "R_lower_uniform_M15_exact": "36346821913/8589934592",
+    "R_upper_exact": "42510684588825889/9998085841071226",
+    "conjecture_17_over_4_inside": true,
+    "contraction_vs_best_prior_combined": 3.487,
+    "contraction_vs_hdvz_2008": 6.8063,
+    "contraction_vs_tanaka_2026": 3.5853,
+    "width_decimal": "0.015485569537446"
+  },
+  "lower_bound": {
+    "D": 131072,
+    "M": 15,
+    "N": 16384,
+    "R_lower_decimal": "4.231326970388182",
+    "R_lower_exact": "36346821913/8589934592",
+    "argmin_pair": [
+      1933,
+      1934
+    ],
+    "certificate_file": "cert_U_B15_int32.npy",
+    "elapsed_s": 8.52,
+    "entry_max": 216913,
+    "entry_min": -311222,
+    "exactness_threshold": 4503599627370496,
+    "max_col_norm_sq": 108818265085,
+    "min_int_slack": 290774575304,
+    "random_pairs_int_checked": 200,
+    "rank": 192
+  },
+  "numpy_version": "2.5.5",
+  "python_version": "3.12.16",
+  "schema_version": 2,
+  "status": "PASS",
+  "upper_bound": {
+    "M": 29,
+    "R_upper_decimal": "4.251882336736485",
+    "R_upper_exact": "42510684588825889/9998085841071226",
+    "S0": 39999997600000036,
+    "S29": 7654235715132,
+    "a_29_exact": "42510684588825889/9999999400000009",
+    "elapsed_s": 1.67,
+    "end_pos": -1,
+    "max_weight": 83320,
+    "min_weight": 11001,
+    "opp_orientation_surv": 0,
+    "p_29_exact": "1913558928783/9999999400000009",
+    "policy_file": "policy_R29_int.tsv",
+    "sum_S_0_to_28": 170042738355303556,
+    "support_words": 3600,
+    "weight_sum": 99999997
+  },
+  "verified_utc": "2026-12-07T22:04:21Z"
+}
