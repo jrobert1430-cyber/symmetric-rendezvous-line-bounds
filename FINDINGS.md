@@ -35,10 +35,10 @@ For any integers $M \ge 3$ and $1 \le d \le M - 2$ with $d \equiv M \pmod 2$, ev
 
 ## 3. Certified Lower Bound (`cert_U_B15_int32.npy`: $R \ge 4.231326970388181\ldots$)
 
-By Han–Du–Vera–Zuluaga (2008, Theorem 1) and first-step sign normalization ($w_1 = +1$, $N = 2^{M-1}$ prefixes), any pair surviving step $M$ at even separation $d = 2 + b y_M - a x_M \ge 2$ satisfies $T \ge M + d/2$ for every $1$-Lipschitz continuation, yielding $R \ge \min_{p \in \Delta^{N-1}} p^\top B_M p$ with $B_M = \frac{1}{4} B_4$ and $B_4(i, j) \in \mathbb{Z}_{>0}$.
+By Han–Du–Vera–Zuluaga (2008, Theorem 1) and first-step sign normalization ($w_1 = +1$, $N = 2^{M-1}$ prefixes), any pair surviving step $M$ at even separation $d = 2 + b y_M - a x_M \ge 2$ satisfies $T \ge M + d/2$ for every $1$-Lipschitz continuation, yielding $R \ge \min_{p \in \Delta^{N-1}} p^\top B_M p$ with $B_M = \frac{1}{4} \widetilde{B}_M$ and $\widetilde{B}_M(i, j) = 4 B_M(i, j) \in \mathbb{Z}_{>0}$.
 
 For any $U \in \mathbb{Z}^{r \times N}$ and $D \in \mathbb{Z}_{>0}$,
-$$p^\top B_M p \;=\; \left\|\frac{1}{D} U p\right\|_2^2 + p^\top\!\left(B_M - \frac{1}{D^2} U^\top U\right)\! p \;\ge\; \frac{\min_{i,j}\big(D^2 B_4(i,j) - 4 (U^\top U)_{i,j}\big)}{4 D^2}.$$
+$$p^\top B_M p \;=\; \left\|\frac{1}{D} U p\right\|_2^2 + p^\top\!\left(B_M - \frac{1}{D^2} U^\top U\right)\! p \;\ge\; \frac{\min_{i,j}\big(D^2 \widetilde{B}_M(i,j) - 4 (U^\top U)_{i,j}\big)}{4 D^2}.$$
 
 - **Certified matrix (`cert_U_B15_int32.npy`):** $M = 15$, $N = 16{,}384$, rank $r = 192$, $D = 2^{17} = 131{,}072$, entries in $[-311{,}222,\, 216{,}913]$, found via Burer–Monteiro low-rank log-sum-exp homotopy on a single consumer GPU and integer quantization.
 - **Bit-exactness guarantee:** $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{37} \ll 2^{52} = 4{,}503{,}599{,}627{,}370{,}496$, guaranteeing by Cauchy–Schwarz that every partial sum of $U^\top U$ in IEEE-754 binary64 DGEMM is an exact integer with zero rounding error; verified with zero fractional parts across all $268{,}435{,}456$ entries plus pure-Python arbitrary-precision `int` checks at a global minimizer `(1933, 1934)` (`+---++++---++-+`, `+---++++---+++-`, tied by symmetry with `(1934, 1933)`) and `200` deterministic pairs:

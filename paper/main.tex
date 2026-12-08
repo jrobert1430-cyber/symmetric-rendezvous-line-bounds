@@ -40,7 +40,7 @@ In Alpern's symmetric rendezvous search problem on the real line, two indistingu
 \[
 \frac{568\,599\,549}{134\,217\,728} \;\le\; R \;\le\; \frac{42\,510\,684\,588\,825\,889}{9\,998\,085\,841\,071\,226},
 \]
-or $4.236396767199\ldots \le R \le 4.251882336736\ldots$ (width $0.015486\ldots$). This contracts the best prior combined public bracket $[4.199,\allowbreak\,4.252998]$ (non-refereed Dec./Nov.~2026 records of Tanaka and Master) by $3.49\times$, narrows Tanaka's Lean-verified interval $[4.199,\,4.25452]$ by $3.59\times$, and contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) interval $[4.1520,\,4.2574]$ by $6.81\times$ ($85.3\%$ of the gap). For the upper bound, we characterize odd-horizon \emph{negative-drift} ($x_1 = +1,\, x_M = -d \le -1$) distance-preserving renewal blocks---proving algebraically that every opposite-orientation pair meets by step $M$---and exhibit an unconditional continuous-time 29-step integer policy on $3{,}600$ words. For the lower bound, we generalize the residual-distance quadratic form from the uniform 15-step tree ($N = 16{,}384$, $R \ge 4.231327\ldots$) to an \emph{adaptive non-uniform complete prefix tree} spanning depths $9\text{--}20$ with $N = 20{,}956$ leaves ($25.02\times$ smaller than uniform $M=20$), paired with a rank-192 exact integer Sum-of-Squares certificate $U \in \mathbb{Z}^{192 \times 20956}$ ($D = 2^{17}$) whose column norm bound $\max_i \|U_i\|_2^2 < 2^{52}$ guarantees bit-exact classical binary64 Gram arithmetic alongside arbitrary-precision Python integer cross-checks.
+or $4.236396767199\ldots \le R \le 4.251882336736\ldots$ (width $0.015485\ldots$). This contracts the best prior combined public bracket $[4.199,\allowbreak\,4.252998]$ (non-refereed Dec./Nov.~2026 records of Tanaka and Master) by $3.49\times$, narrows Tanaka's Lean-verified interval $[4.199,\,4.25452]$ by $3.59\times$, and contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) interval $[4.1520,\,4.2574]$ by $6.81\times$ ($85.3\%$ of the gap). For the upper bound, we characterize \emph{negative-drift} ($x_1 = +1,\, x_M = -d \le -1$ for all $M \ge 3$ with $1 \le d \le M - 2$ and $d \equiv M \pmod 2$) distance-preserving renewal blocks---proving algebraically that every opposite-orientation pair meets by step $M$---and exhibit an unconditional continuous-time 29-step integer policy on $3{,}600$ words. For the lower bound, we generalize the residual-distance quadratic form from the uniform 15-step tree ($N = 16{,}384$, $R \ge 4.231326\ldots$) to an \emph{adaptive non-uniform complete prefix tree} spanning depths $9\text{--}20$ with $N = 20{,}956$ leaves ($25.02\times$ smaller than uniform $M=20$), paired with a rank-192 exact integer Sum-of-Squares certificate $U \in \mathbb{Z}^{192 \times 20956}$ ($D = 2^{17}$) whose column norm bound $\max_i \|U_i\|_2^2 < 2^{52}$ guarantees bit-exact classical binary64 Gram arithmetic alongside arbitrary-precision Python integer cross-checks.
 \end{abstract}
 
 \section{Introduction}
@@ -61,7 +61,7 @@ Since Alpern's original upper bound $R \le 5$~\cite{alpern1995rendezvous}, stead
 Recently, renewed computational and formal efforts (non-refereed public posts as of December 7, 2026) narrowed both ends of the continuous-line problem. In November 2026, Codex with Rowland~\cite{rowland2026policy} constructed a 24-step return-home ($x_{24} = 0$) renewal policy achieving $R \le 8502716049883161287 / 1999178267027596331 \approx 4.2531054834$, and Master~\cite{master2026approximating} proved that $n$-step repeated blocks (including odd blocks $n = 2m+3$ formed by appending a 3-step meeting rule) approximate $R$ to within $O(1/n)$ while improving the 24-step return-home upper bound to $R \le 6073201717256563 / 1427981319870299 = 4.252998013873\ldots$ on $2{,}487$ words. In December 2026, Tanaka (\cpath{truth-mines})~\cite{tanaka2026improved} published a machine-checked Lean~4.35.0 formalization certifying $4199/1000 = 4.199 \le R_U \le R \le 425452/100000 = 4.25452$ (via a 9-step exact integer Cholesky lower bound and an 18-step, 372-generator upper bound, where $R_U \le R$ is the directed-line value).
 
 \paragraph{Overview of Contributions.}
-Two distinct bottlenecks kept the symmetric rendezvous bracket wide. On the upper-bound side, prior 24-step numerical policies~\cite{rowland2026policy,master2026approximating} enforced return-home blocks ($x_M = 0$, even $M$), whereas normalized optimal finite-horizon paths start at $+1$ and naturally drift negative. On the lower-bound side, dense interior-point SDP relaxations of the $N = 2^{M-1}$ prefix standard quadratic program hit $O(N^3)$ memory and compute walls around $M \approx 9\text{--}10$, while uniform horizon $M = 20$ requires $2^{19} = 524{,}288$ leaves. This paper addresses both bottlenecks simultaneously: (i) Theorem~\ref{thm:renewal} gives a simple endpoint characterization of odd-horizon negative-drift blocks ($x_1 = +1,\, x_M = -d \le -1$) that automatically preserve distance $+2$ with \emph{zero} opposite-orientation survival (complementing Master's~\cite{master2026approximating} odd-block construction without needing an appended 3-step rule), yielding an unconditional $M = 29$ upper bound of $4.2518823367\ldots$; (ii) Theorems~\ref{thm:sos} and~\ref{thm:adaptive_tree} show how low-rank Burer--Monteiro Sum-of-Squares certificates can be quantized into compact integer matrices $U \in \mathbb{Z}^{r \times N}$ and evaluated over \emph{adaptive non-uniform complete prefix trees} (merging high-margin leaves down to depth $9$ while refining active leaves out to depth $20$ with only $N = 20{,}956$ leaves, $25.02\times$ smaller than uniform $M=20$), closing $73.33\%$ of the lower gap from Tanaka to $17/4$ (and $86.12\%$ of the lower gap from Han--Du--Vera--Zuluaga to $17/4$). At the same time, our certified interval still strictly encloses $17/4 = 4.25$, clarifying what remains open and demonstrating how dual SOS margin pruning directly breaks the uniform $2^{M-1}$ exponential wall.
+Two distinct bottlenecks kept the symmetric rendezvous bracket wide. On the upper-bound side, prior 24-step numerical policies~\cite{rowland2026policy,master2026approximating} enforced return-home blocks ($x_M = 0$, even $M$), whereas normalized optimal finite-horizon paths start at $+1$ and naturally drift negative. On the lower-bound side, dense interior-point SDP relaxations of the $N = 2^{M-1}$ prefix standard quadratic program hit $O(N^3)$ memory and compute walls around $M \approx 9\text{--}10$, while uniform horizon $M = 20$ requires $2^{19} = 524{,}288$ leaves. This paper addresses both bottlenecks simultaneously: (i) Theorem~\ref{thm:renewal} gives a simple endpoint characterization of negative-drift blocks ($x_1 = +1,\, x_M = -d \le -1$ for all $M \ge 3$ with $1 \le d \le M - 2$ and $d \equiv M \pmod 2$, covering both odd $M \ge 3$ and even $M \ge 4$) that automatically preserve distance $+2$ with \emph{zero} opposite-orientation survival (complementing Master's~\cite{master2026approximating} odd-block construction without needing an appended 3-step rule), yielding an unconditional $M = 29$ upper bound of $4.2518823367\ldots$; (ii) Theorems~\ref{thm:sos} and~\ref{thm:adaptive_tree} show how low-rank Burer--Monteiro Sum-of-Squares certificates can be quantized into compact integer matrices $U \in \mathbb{Z}^{r \times N}$ and evaluated over \emph{adaptive non-uniform complete prefix trees} (merging high-margin leaves down to depth $9$ while refining active leaves out to depth $20$ with only $N = 20{,}956$ leaves, $25.02\times$ smaller than uniform $M=20$), closing $73.33\%$ of the lower gap from Tanaka to $17/4$ (and $86.12\%$ of the lower gap from Han--Du--Vera--Zuluaga to $17/4$). At the same time, our certified interval still strictly encloses $17/4 = 4.25$, clarifying what remains open and demonstrating how dual SOS margin pruning directly breaks the uniform $2^{M-1}$ exponential wall.
 
 \begin{table}[t]
 \centering
@@ -158,7 +158,7 @@ The support and integer weights of \cpath{policy_R29_int.tsv} were discovered vi
 \section{Lower Bound via Low-Rank Integer Sum-of-Squares}
 \label{sec:lower}
 
-To prove a rigorous lower bound on $R$, we reduce~\eqref{eq:Rdef} to a finite standard quadratic optimization problem (StQP)~\cite{bomze2002solving} over the $2^{M-1}$-simplex and certify its minimum via a low-rank exact integer Sum-of-Squares (SOS) decomposition.
+To prove a rigorous lower bound on $R$, we reduce~\eqref{eq:Rdef} to a finite standard quadratic optimization problem (StQP)~\cite{bomze2002solving} over the $(2^{M-1}-1)$-simplex and certify its minimum via a low-rank exact integer Sum-of-Squares (SOS) decomposition.
 
 \begin{lemma}[Exact Residual-Distance Matrix $B_M$]
 \label{lem:BM}
@@ -170,7 +170,7 @@ t, & \text{if } t = \min\{k \in \{1, \dots, M\} : a x^{(i)}_k - b x^{(j)}_k \ge 
 M + \dfrac{2 + b x^{(j)}_M - a x^{(i)}_M}{2}, & \text{otherwise},
 \end{cases}
 \]
-and set $B_4(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_M(i, j; a, b) \in \mathbb{Z}_{>0}$ and $B_M(i, j) = \frac{1}{4} B_4(i, j)$. Then:
+and set $\widetilde{B}_M(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_M(i, j; a, b) \in \mathbb{Z}_{>0}$ and $B_M(i, j) = \frac{1}{4} \widetilde{B}_M(i, j)$ (so $\widetilde{B}_M = 4 B_M$). Then:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
   \item Every discrete step strategy $\mu$ on $\{+1, -1\}^{\mathbb{N}}$ induces a normalized $M$-step prefix distribution $p \in \Delta^{N-1} = \{p \in \mathbb{R}_{\ge 0}^N : \sum_{i=0}^{N-1} p_i = 1\}$ satisfying $\mathbb{E}_\mu[T] \ge p^\top B_M p$.
   \item Consequently, invoking the continuous-to-step reduction of Han, Du, Vera, and Zuluaga~\cite[Theorem~1]{han2008improved},
@@ -195,7 +195,7 @@ Let $M \ge 1$, $N = 2^{M-1}$, $r \ge 1$, $D \in \mathbb{Z}_{>0}$, and let $U \in
   \item (Algebraic SOS lower bound.) For every probability vector $p \in \Delta^{N-1}$,
   \begin{equation}
   \label{eq:sos_id}
-  p^\top B_M p \;=\; \left\|\frac{1}{D} U p\right\|_2^2 + p^\top\!\left(B_M - \frac{1}{D^2} U^\top U\right)\!p \;\ge\; \frac{1}{4 D^2} \min_{0 \le i, j < N}\!\Bigl(D^2 B_4(i, j) - 4 (U^\top U)_{i,j}\Bigr).
+  p^\top B_M p \;=\; \left\|\frac{1}{D} U p\right\|_2^2 + p^\top\!\left(B_M - \frac{1}{D^2} U^\top U\right)\!p \;\ge\; \frac{1}{4 D^2} \min_{0 \le i, j < N}\!\Bigl(D^2 \widetilde{B}_M(i, j) - 4 (U^\top U)_{i,j}\Bigr).
   \end{equation}
   \item (Bit-exact binary64 Gram evaluation.) If $\max_{0 \le i < N} \|U_i\|_2^2 < 2^{52}$ (where $U_i$ denotes the $i$-th column of $U$), then for every pair $(i, j)$ and every subset $S \subseteq \{1, \dots, r\}$,
   \[
@@ -206,16 +206,16 @@ Let $M \ge 1$, $N = 2^{M-1}$, $r \ge 1$, $D \in \mathbb{Z}_{>0}$, and let $U \in
 \end{theorem}
 
 \begin{proof}
-For (1), expanding $\|(1/D) U p\|_2^2 = \frac{1}{D^2} p^\top U^\top U p \ge 0$ gives the identity in~\eqref{eq:sos_id}. Writing $C = B_M - \frac{1}{D^2} U^\top U$, nonnegativity $p_i \ge 0$ and $\sum_i p_i = 1$ give $p^\top C p = \sum_{i,j} p_i p_j C_{i,j} \ge (\min_{i,j} C_{i,j}) \sum_{i,j} p_i p_j = \min_{i,j} C_{i,j} = \frac{1}{4 D^2}\min_{i,j}(D^2 B_4(i,j) - 4 (U^\top U)_{i,j})$. For (2), the triangle inequality and Cauchy--Schwarz give $\sum_{k=1}^r |U_{k,i} U_{k,j}| \le \|U_i\|_2 \|U_j\|_2 \le \max_\ell \|U_\ell\|_2^2 < 2^{52}$. Because IEEE-754 binary64 represents every integer in $[-2^{53}, 2^{53}]$ exactly, every individual product and every partial sum in any parenthesization or fused multiply-add schedule is exact with zero rounding error.
+For (1), expanding $\|(1/D) U p\|_2^2 = \frac{1}{D^2} p^\top U^\top U p \ge 0$ gives the identity in~\eqref{eq:sos_id}. Writing $C = B_M - \frac{1}{D^2} U^\top U$, nonnegativity $p_i \ge 0$ and $\sum_i p_i = 1$ give $p^\top C p = \sum_{i,j} p_i p_j C_{i,j} \ge (\min_{i,j} C_{i,j}) \sum_{i,j} p_i p_j = \min_{i,j} C_{i,j} = \frac{1}{4 D^2}\min_{i,j}(D^2 \widetilde{B}_M(i,j) - 4 (U^\top U)_{i,j})$. For (2), the triangle inequality and Cauchy--Schwarz give $\sum_{k=1}^r |U_{k,i} U_{k,j}| \le \|U_i\|_2 \|U_j\|_2 \le \max_\ell \|U_\ell\|_2^2 < 2^{52}$. Because IEEE-754 binary64 represents every integer in $[-2^{53}, 2^{53}]$ exactly, every individual product and every partial sum in any parenthesization or fused multiply-add schedule is exact with zero rounding error.
 \end{proof}
 
 \begin{corollary}[Exact 15-Step Rational SOS Lower Bound]
 \label{cor:lower}
 The explicit integer matrix $U \in \mathbb{Z}^{192 \times 16384}$ stored in \cpath{cert_U_B15_int32.npy} has scale $D = 2^{17} = 131{,}072$, entries in $[-311{,}222,\allowbreak\, 216{,}913]$, and $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{37} \ll 2^{52}$. It achieves minimum integer slack
 \[
-m_{\mathrm{int}} \;=\; \min_{0 \le i, j < 16384}\!\Bigl(D^2 B_4(i, j) - 4 (U^\top U)_{i,j}\Bigr) \;=\; 290\,774\,575\,304,
+m_{\mathrm{int}} \;=\; \min_{0 \le i, j < 16384}\!\Bigl(D^2 \widetilde{B}_{15}(i, j) - 4 (U^\top U)_{i,j}\Bigr) \;=\; 290\,774\,575\,304,
 \]
-attained at $(i^*, j^*) = (1933, 1934)$ (prefixes \code{+---++++---++-+} and \code{+---++++---+++-}, where $B_4(i^*, j^*) = 34$ and $(U^\top U)_{i^*, j^*} = 73{,}335{,}244{,}238$). By Lemma~\ref{lem:BM} and Theorem~\ref{thm:sos},
+attained at $(i^*, j^*) = (1933, 1934)$ (prefixes \code{+---++++---++-+} and \code{+---++++---+++-}, where $\widetilde{B}_{15}(i^*, j^*) = 34$ and $(U^\top U)_{i^*, j^*} = 73{,}335{,}244{,}238$). By Lemma~\ref{lem:BM} and Theorem~\ref{thm:sos},
 \begin{equation}
 \label{eq:lower_exact}
 R \;\ge\; \frac{290\,774\,575\,304}{4 \cdot (2^{17})^2} \;=\; \frac{36\,346\,821\,913}{8\,589\,934\,592} \;=\; 4.231326970388181\ldots
@@ -223,7 +223,7 @@ R \;\ge\; \frac{290\,774\,575\,304}{4 \cdot (2^{17})^2} \;=\; \frac{36\,346\,821
 \end{corollary}
 
 \begin{proof}
-The standalone script \cpath{verify.py} loads \cpath{cert_U_B15_int32.npy}, asserts \code{dtype == int32} and shape $(192, 16384)$, checks $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{52}$ in exact \code{int64} arithmetic, and evaluates $D^2 B_4(i, j) - 4 (U^\top U)_{i,j}$ blockwise over all $16{,}384^2 = 268{,}435{,}456$ pairs (where $|D^2 B_4| \le 124 \cdot 2^{34} < 2.2 \times 10^{12} \ll 2^{63}$ avoids \code{int64} overflow by six orders of magnitude). In addition to the Cauchy--Schwarz guarantee of Theorem~\ref{thm:sos}(2), \cpath{verify.py} independently recomputes the slack at a global minimizer $(1933, 1934)$ (tied by symmetry with $(1934, 1933)$) and $200$ deterministic sample pairs in pure arbitrary-precision Python \code{int} arithmetic (runtime $\approx 8.8$\,s). Reducing $290{,}774{,}575{,}304 / 2^{36}$ by $\gcd = 8$ gives $36{,}346{,}821{,}913 / 2^{33} = 36{,}346{,}821{,}913 / 8{,}589{,}934{,}592$.
+The standalone script \cpath{verify.py} loads \cpath{cert_U_B15_int32.npy}, asserts \code{dtype == int32} and shape $(192, 16384)$, checks $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{52}$ in exact \code{int64} arithmetic, and evaluates $D^2 \widetilde{B}_{15}(i, j) - 4 (U^\top U)_{i,j}$ blockwise over all $16{,}384^2 = 268{,}435{,}456$ pairs (where $|D^2 \widetilde{B}_{15}| \le 124 \cdot 2^{34} < 2.2 \times 10^{12} \ll 2^{63}$ avoids \code{int64} overflow by six orders of magnitude). In addition to the Cauchy--Schwarz guarantee of Theorem~\ref{thm:sos}(2), \cpath{verify.py} independently recomputes the slack at a global minimizer $(1933, 1934)$ (tied by symmetry with $(1934, 1933)$) and $200$ deterministic sample pairs in pure arbitrary-precision Python \code{int} arithmetic (runtime $\approx 8.8$\,s). Reducing $290{,}774{,}575{,}304 / 2^{36}$ by $\gcd = 8$ gives $36{,}346{,}821{,}913 / 2^{33} = 36{,}346{,}821{,}913 / 8{,}589{,}934{,}592$.
 \end{proof}
 
 \begin{remark}[How $U$ Was Found]
@@ -245,10 +245,10 @@ t, & \text{if } t = \min\{k \in \{1, \dots, m_{i,j}\} : a x^{(i)}_k - b x^{(j)}_
 m_{i,j} + \dfrac{2 + b x^{(j)}_{m_{i,j}} - a x^{(i)}_{m_{i,j}}}{2}, & \text{if no such } t \le m_{i,j} \text{ exists},
 \end{cases}
 \]
-$B_4^{\mathcal{L}}(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_{\mathcal{L}}(i, j; a, b) \in \mathbb{Z}_{>0}$, and $B_{\mathcal{L}}(i, j) = \frac{1}{4} B_4^{\mathcal{L}}(i, j)$. Then for any $r \ge 1$, $D \in \mathbb{Z}_{>0}$, and $U \in \mathbb{Z}^{r \times N}$,
+$\widetilde{B}_{\mathcal{L}}(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_{\mathcal{L}}(i, j; a, b) \in \mathbb{Z}_{>0}$, and $B_{\mathcal{L}}(i, j) = \frac{1}{4} \widetilde{B}_{\mathcal{L}}(i, j)$ (so $\widetilde{B}_{\mathcal{L}} = 4 B_{\mathcal{L}}$). Then for any $r \ge 1$, $D \in \mathbb{Z}_{>0}$, and $U \in \mathbb{Z}^{r \times N}$,
 \begin{equation}
 \label{eq:adaptive_sos}
-R \;\ge\; \min_{p \in \Delta^{N-1}} p^\top B_{\mathcal{L}} p \;\ge\; \frac{1}{4 D^2} \min_{0 \le i, j < N}\!\Bigl(D^2 B_4^{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}\Bigr),
+R \;\ge\; \min_{p \in \Delta^{N-1}} p^\top B_{\mathcal{L}} p \;\ge\; \frac{1}{4 D^2} \min_{0 \le i, j < N}\!\Bigl(D^2 \widetilde{B}_{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}\Bigr),
 \end{equation}
 and Theorem~\ref{thm:sos}(2) guarantees bit-exact IEEE-754 binary64 Gram evaluation whenever $\max_i \|U_i\|_2^2 < 2^{52}$.
 \end{theorem}
@@ -261,9 +261,9 @@ Because $\mathcal{L}$ partitions $\{+1\} \times \{+1, -1\}^{\mathbb{N}}$ into di
 \label{cor:adaptive}
 The explicit certificate stored in \cpath{cert_adaptive_T20_int32.npz} consists of a complete prefix-free binary tree $\mathcal{L}$ with $N = 20{,}956$ leaves spanning depths $9$ through $20$ (depth counts 7, 168, 60, 101, 210, 396, 5{,}471, 613, 2{,}729, 2{,}788, 2{,}843, and 5{,}570 for $d = 9, \dots, 20$; $25.02\times$ smaller than uniform $M = 20$) together with an integer matrix $U \in \mathbb{Z}^{192 \times 20956}$ at scale $D = 2^{17} = 131{,}072$, entries in $[-295{,}222,\allowbreak\, 216{,}918]$, and $\max_i \|U_i\|_2^2 = 121{,}226{,}276{,}485 < 2^{37} \ll 2^{52}$. It achieves minimum integer slack
 \[
-m_{\mathrm{int}}^{\mathcal{L}} \;=\; \min_{0 \le i, j < 20956}\!\Bigl(D^2 B_4^{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}\Bigr) \;=\; 291\,122\,969\,088,
+m_{\mathrm{int}}^{\mathcal{L}} \;=\; \min_{0 \le i, j < 20956}\!\Bigl(D^2 \widetilde{B}_{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}\Bigr) \;=\; 291\,122\,969\,088,
 \]
-attained at $(i^*, j^*) = (2880, 4061)$ (depth-20 leaves \code{+---+++--++++-+--+--} and \code{+---++++---++-+--+--}, where $B_4^{\mathcal{L}}(i^*, j^*) = 23$ and $(U^\top U)_{i^*, j^*} = 26{,}003{,}505{,}536$). By Theorem~\ref{thm:adaptive_tree},
+attained at $(i^*, j^*) = (2880, 4061)$ (depth-20 leaves \code{+---+++--++++-+--+--} and \code{+---++++---++-+--+--}, where $\widetilde{B}_{\mathcal{L}}(i^*, j^*) = 23$ and $(U^\top U)_{i^*, j^*} = 26{,}003{,}505{,}536$). By Theorem~\ref{thm:adaptive_tree},
 \begin{equation}
 \label{eq:adaptive_exact}
 R \;\ge\; \frac{291\,122\,969\,088}{4 \cdot (2^{17})^2} \;=\; \frac{568\,599\,549}{134\,217\,728} \;=\; 4.236396767199039\ldots
@@ -271,7 +271,7 @@ R \;\ge\; \frac{291\,122\,969\,088}{4 \cdot (2^{17})^2} \;=\; \frac{568\,599\,54
 \end{corollary}
 
 \begin{proof}
-The standalone script \cpath{verify_adaptive.py} loads \cpath{cert_adaptive_T20_int32.npz}, explicitly builds the binary trie over all $20{,}956$ leaf codes to confirm prefix-freeness, $+1$ root bit, zero missing internal branches, and exact cylinder measure $\sum_i 2^{20 - d_i} = 2^{19}$, verifies $\max|U| < 2^{26}$ and $\max_i \|U_i\|_2^2 = 121{,}226{,}276{,}485 < 2^{52}$ in exact \code{int64}, evaluates $D^2 B_4^{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}$ over all $20{,}956^2 = 439{,}153{,}936$ pairs under Theorem~\ref{thm:sos}(2)'s Cauchy--Schwarz exactness bound, and independently cross-checks $(2880, 4061)$ and $200$ deterministic pairs in pure arbitrary-precision Python \code{int} arithmetic (runtime $\approx 70\text{--}86$\,s on CPU). Reducing $291{,}122{,}969{,}088 / 2^{36}$ by $\gcd = 512$ yields $568{,}599{,}549 / 2^{27} = 568{,}599{,}549 / 134{,}217{,}728$.
+The standalone script \cpath{verify_adaptive.py} loads \cpath{cert_adaptive_T20_int32.npz}, explicitly builds the binary trie over all $20{,}956$ leaf codes to confirm prefix-freeness, $+1$ root bit, zero missing internal branches, and exact cylinder measure $\sum_i 2^{20 - d_i} = 2^{19}$, verifies $\max|U| < 2^{26}$ and $\max_i \|U_i\|_2^2 = 121{,}226{,}276{,}485 < 2^{52}$ in exact \code{int64}, evaluates $D^2 \widetilde{B}_{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}$ over all $20{,}956^2 = 439{,}153{,}936$ pairs under Theorem~\ref{thm:sos}(2)'s Cauchy--Schwarz exactness bound, and independently cross-checks $(2880, 4061)$ and $200$ deterministic pairs in pure arbitrary-precision Python \code{int} arithmetic (runtime $\approx 70\text{--}86$\,s on CPU). Reducing $291{,}122{,}969{,}088 / 2^{36}$ by $\gcd = 512$ yields $568{,}599{,}549 / 2^{27} = 568{,}599{,}549 / 134{,}217{,}728$.
 \end{proof}
 
 \begin{table}[t]

@@ -8,13 +8,13 @@ Exact integer/`fractions.Fraction`-certified improvements on **both** endpoints 
 
 $$\frac{568\,599\,549}{134\,217\,728} \;\le\; R \;\le\; \frac{42\,510\,684\,588\,825\,889}{9\,998\,085\,841\,071\,226}$$
 
-$$4.236396767199\ldots \;\le\; R \;\le\; 4.251882336736\ldots \qquad (\text{width } = 0.015486\ldots)$$
+$$4.236396767199\ldots \;\le\; R \;\le\; 4.251882336736\ldots \qquad (\text{width } = 0.015485\ldots)$$
 
 ## Why This Matters ("So What?")
 
 Two structural bottlenecks kept the known bracket for Alpern's symmetric rendezvous value wide:
 1. **Negative-drift endpoint characterization on upper bounds:** Prior 24-step numerical renewal policies enforced return-home ($x_M = 0$, even $M$) blocks (while Master's Nov. 28, 2026 note also introduced odd blocks $n = 2m+3$ via an appended 3-step meeting rule). We give a simple endpoint characterization ($x_1 = +1,\, x_M = -d \le -1$) that automatically preserves distance $+2$ with **zero** opposite-orientation survival by the Intermediate Value Theorem, yielding a 29-step continuous-time renewal policy (`4.2518823367...`).
-2. **Dense $O(N^3)$ SDP wall & exponential uniform-depth blowup on lower bounds:** Interior-point SDP relaxations of the $N = 2^{M-1}$ prefix quadratic program hit memory/compute limits around $M \approx 9\text{--}10$, and uniform horizon $M = 20$ has $2^{19} = 524{,}288$ leaves. We first exhibit a compact rank-192 uniform $M = 15$ ($N = 16{,}384$) exact integer Sum-of-Squares certificate (`4.2313269704...`, verified in `< 9s`), and then generalize to an **adaptive non-uniform prefix-tree SOS certificate** across depths $9\text{--}20$ with only $N = 20{,}956$ leaves (**$25.02\times$ smaller** than uniform $M=20$, compressed to `4.7 MB`), certifying `4.2363967672...` and closing **86.12%** of the lower gap from Han–Du–Vera–Zuluaga (2008) to $17/4$ (and **73.33%** of the lower gap from Tanaka Dec. 2026 to $17/4$).
+2. **Dense $O(N^3)$ SDP wall & exponential uniform-depth blowup on lower bounds:** Interior-point SDP relaxations of the $N = 2^{M-1}$ prefix quadratic program hit memory/compute limits around $M \approx 9\text{--}10$, and uniform horizon $M = 20$ has $2^{19} = 524{,}288$ leaves. We first exhibit a compact rank-192 uniform $M = 15$ ($N = 16{,}384$) exact integer Sum-of-Squares certificate (`4.2313269703...`, verified in `< 9s`), and then generalize to an **adaptive non-uniform prefix-tree SOS certificate** across depths $9\text{--}20$ with only $N = 20{,}956$ leaves (**$25.02\times$ smaller** than uniform $M=20$, compressed to `4.7 MB`), certifying `4.2363967671...` and closing **86.12%** of the lower gap from Han–Du–Vera–Zuluaga (2008) to $17/4$ (and **73.33%** of the lower gap from Tanaka Dec. 2026 to $17/4$).
 
 **Explicit Boundary:** Our certified interval still strictly encloses $17/4 = 4.25$ (gap $0.013603$ below, $0.001882$ above), so settling $R = 17/4$ remains open. The upper bound is unconditionally valid directly in continuous time; both lower bounds use Han–Du–Vera–Zuluaga (2008, *Operations Research* 56(3):772–782, Theorem 1) for the continuous-to-step reduction and bound the undirected value $R$ (not the directed-line value $R_U$).
 
