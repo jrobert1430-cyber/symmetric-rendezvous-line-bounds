@@ -1,15 +1,16 @@
 cff-version: 1.2.0
-title: "Improved Exact-Rational Bounds for Alpern's Symmetric Rendezvous Value on the Line"
-message: "If you use this manuscript, exact certificates, or verification scripts, please cite it as below."
+title: "Improved Exact-Rational Bounds and Lean 4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line"
+message: "If you use this manuscript, Lean 4 formalization, exact certificates, or verification scripts, please cite it as below."
 type: software
-version: "2.0.0"
-date-released: "2026-12-07"
+version: "3.0.0"
+date-released: "2026-12-08"
 license:
   - Apache-2.0
   - CC-BY-4.0
 authors:
   - given-names: Josh
     family-names: Roberts
+    email: jrobert1430-cyber@users.noreply.github.com
 repository-code: "https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds"
 keywords:
   - "symmetric rendezvous search"
@@ -17,5 +18,20 @@ keywords:
   - "sum of squares"
   - "exact rational certificates"
   - "adaptive prefix tree"
-  - "standard quadratic programming"
-abstract: "Exact integer and rational improvements on both endpoints of Alpern's symmetric rendezvous value on the line, certifying 568599549/134217728 <= R <= 42510684588825889/9998085841071226 (4.236396767199... <= R <= 4.251882336736..., width 0.015486...) via a 29-step negative-drift renewal policy and a bit-exact rank-192 integer Sum-of-Squares certificate over an adaptive depth 9-20 complete prefix tree (20,956 leaves), alongside a uniform M=15 baseline (36346821913/8589934592)."
+  - "Lean 4"
+abstract: >-
+  Exact integer/rational improvements on both endpoints of Alpern's symmetric
+  rendezvous value on the line, certifying
+  36497848799/8589934592 <= R <= 42510684588825889/9998085841071226
+  (4.248908813926... <= R <= 4.251882336736..., width 0.0029735..., only
+  0.001091 below 17/4 = 4.25; 35.45x narrower than Han-Du-Vera-Zuluaga 2008)
+  and directed-line lower bound R_U >= 9065043639/2147483648 = 4.221239890437...
+  via a 10,632-leaf adaptive depth 7-19 prefix tree, exact joint 2-Lipschitz
+  continuation, zero-leakage hierarchical R_U injection, and overlapping
+  2-layer full-rank block-diagonal + low-rank int32 SOS certificates
+  (verify_d19.py, zero floating-point trust). Includes a 1,653-LOC sorry-free
+  Lean 4 continuous-to-discrete Borel-measurable rotated-coordinate staircase
+  reduction (lean/GridReduction.lean + R1.H1.R1/H1, standard axioms only),
+  all prior v1 certificates (verify.py, verify_adaptive.py), and a clearly
+  separated unquantized FP64 exploratory bound (dualD20, N=14,132, r=6,144:
+  4.24917677).

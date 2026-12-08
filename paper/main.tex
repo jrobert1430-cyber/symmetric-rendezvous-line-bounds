@@ -27,10 +27,10 @@
 \newtheorem{corollary}{Corollary}
 \newtheorem{remark}{Remark}
 
-\title{\textbf{Improved Exact-Rational Bounds for Alpern's\\Symmetric Rendezvous Value on the Line}}
+\title{\textbf{Improved Exact-Rational Bounds and Lean~4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line}}
 
 \author{Josh Roberts}
-\date{December 2026}
+\date{December 8, 2026}
 
 \begin{document}
 \maketitle
@@ -38,9 +38,9 @@
 \begin{abstract}
 In Alpern's symmetric rendezvous search problem on the real line, two indistinguishable players start at distance $2$ with independent uniform orientations, move at maximum speed $1$, and follow a common randomized strategy to minimize their expected first meeting time $R$ (conjectured by Han, Du, Vera, and Zuluaga to be asymptotically $4.25$). We establish simultaneous exact-rational improvements on \emph{both} endpoints:
 \[
-\frac{568\,599\,549}{134\,217\,728} \;\le\; R \;\le\; \frac{42\,510\,684\,588\,825\,889}{9\,998\,085\,841\,071\,226},
+\frac{36\,497\,848\,799}{8\,589\,934\,592} \;\le\; R \;\le\; \frac{42\,510\,684\,588\,825\,889}{9\,998\,085\,841\,071\,226},
 \]
-or $4.236396767199\ldots \le R \le 4.251882336736\ldots$ (width $0.015485\ldots$). This contracts the best prior combined public bracket $[4.199,\allowbreak\,4.252998]$ (non-refereed Dec./Nov.~2026 records of Tanaka and Master) by $3.49\times$, narrows Tanaka's Lean-verified interval $[4.199,\,4.25452]$ by $3.59\times$, and contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) interval $[4.1520,\,4.2574]$ by $6.81\times$ ($85.3\%$ of the gap). For the upper bound, we characterize \emph{negative-drift} ($x_1 = +1,\, x_M = -d \le -1$ for all $M \ge 3$ with $1 \le d \le M - 2$ and $d \equiv M \pmod 2$) distance-preserving renewal blocks---proving algebraically that every opposite-orientation pair meets by step $M$---and exhibit an unconditional continuous-time 29-step integer policy on $3{,}600$ words. For the lower bound, we generalize the residual-distance quadratic form from the uniform 15-step tree ($N = 16{,}384$, $R \ge 4.231326\ldots$) to an \emph{adaptive non-uniform complete prefix tree} spanning depths $9\text{--}20$ with $N = 20{,}956$ leaves ($25.02\times$ smaller than uniform $M=20$), paired with a rank-192 exact integer Sum-of-Squares certificate $U \in \mathbb{Z}^{192 \times 20956}$ ($D = 2^{17}$) whose column norm bound $\max_i \|U_i\|_2^2 < 2^{52}$ guarantees bit-exact classical binary64 Gram arithmetic alongside arbitrary-precision Python integer cross-checks.
+or $4.248908813926\ldots \le R \le 4.251882336736\ldots$ (width $0.00297352\ldots$, only $0.001091$ below $17/4 = 4.25$), together with a non-circular exact directed-line lower bound $R_U \ge \frac{9\,065\,043\,639}{2\,147\,483\,648} = 4.221239890437\ldots > \frac{4322}{1024}$. This flagship exact interval contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) bracket $[4.1520,\,4.2574]$ by $35.45\times$ (closing $98.89\%$ of the lower gap to $17/4$), narrows Tanaka's Lean-verified interval $[4.199,\,4.25452]$ by $18.67\times$, and narrows the best prior combined public bracket $[4.199,\allowbreak\,4.252998]$ by $18.16\times$. For the upper bound, we characterize \emph{negative-drift} ($x_1 = +1,\, x_M = -d \le -1$) distance-preserving renewal blocks and exhibit an unconditional continuous-time 29-step integer policy on $3{,}600$ words. For the lower bound, we progress from our uniform $M = 15$ ($4.231326\ldots$) and adaptive $T \in [9,20]$ ($4.236396\ldots$) baselines to a $10{,}632$-leaf adaptive tree (depths $7\text{--}19$) combining exact joint $2$-Lipschitz continuation, zero-leakage hierarchical $R_U$ injection, and overlapping $2$-layer $256\times 256$ full-rank block-diagonal plus rank-$1{,}536$ \code{int32} Sum-of-Squares certificates (\cpath{verify_d19.py}, zero floating-point trust). We further formalize the continuous-to-discrete Borel-measurable rotated-coordinate staircase reduction in $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/}, standard axioms only), and report separately an unquantized FP64 exploratory lower bound of $4.24917677$ on a dual-guided depth-$20$ tree ($N=14{,}132$, $r=6{,}144$).
 \end{abstract}
 
 \section{Introduction}
@@ -65,7 +65,7 @@ Two distinct bottlenecks kept the symmetric rendezvous bracket wide. On the uppe
 
 \begin{table}[t]
 \centering
-\caption{Comparison of exact certified bounds on Alpern's symmetric rendezvous value $R$ against published and 2026 public records. Width contractions are computed from exact rational arithmetic against our flagship adaptive $T \in [9, 20]$ lower bound and $M = 29$ upper bound.}
+\caption{Comparison of exact certified bounds on Alpern's symmetric rendezvous value $R$ against published and 2026 public records. Width contractions are computed from exact rational arithmetic against our flagship v2 exact $D=19$ overlapping SOS lower bound (\cpath{verify_d19.py}) and $M = 29$ upper bound.}
 \label{tab:records}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -73,14 +73,16 @@ Two distinct bottlenecks kept the symmetric rendezvous bracket wide. On the uppe
 \toprule
 \textbf{Source} & \textbf{Lower Bound} & \textbf{Upper Bound} & \textbf{Width} & \textbf{Gain (Ours)} \\
 \midrule
-Han--Du--Vera--Zuluaga (2008)~\cite{han2008improved} & $4.152000000$ & $4.257400000$ & $0.105400$ & $6.81\times$ narrower \\
+Han--Du--Vera--Zuluaga (2008)~\cite{han2008improved} & $4.152000000$ & $4.257400000$ & $0.105400$ & $35.45\times$ narrower \\
 Rowland (Nov.~2026)~\cite{rowland2026policy} & --- & $4.253105483$ & --- & $-0.001223$ UB \\
 Master (Nov.~2026)~\cite{master2026approximating} & --- & $4.252998014$ & --- & $-0.001116$ UB \\
-Tanaka (Dec.~2026, Lean~4)~\cite{tanaka2026improved} & $4.199000000$ & $4.254520000$ & $0.055520$ & $3.59\times$ narrower \\
-Best prior combined~\cite{tanaka2026improved,master2026approximating} & $4.199000000$ & $4.252998014$ & $0.053998$ & $3.49\times$ narrower \\
+Tanaka (Dec.~2026, Lean~4)~\cite{tanaka2026improved} & $4.199000000$ & $4.254520000$ & $0.055520$ & $18.67\times$ narrower \\
+Best prior combined~\cite{tanaka2026improved,master2026approximating} & $4.199000000$ & $4.252998014$ & $0.053998$ & $18.16\times$ narrower \\
 \midrule
-This work (uniform $M = 15$ SOS) & $4.231326970$ & $4.251882337$ & $0.020555$ & $5.13\times$ vs.\ HDVZ \\
-\textbf{This work (adaptive $T \in [9,20]$ SOS)} & $\mathbf{4.236396767}$ & $\mathbf{4.251882337}$ & $\mathbf{0.015486}$ & \textbf{Flagship bracket} \\
+This work v1 (uniform $M = 15$ SOS) & $4.231326970$ & $4.251882337$ & $0.020555$ & $6.91\times$ narrower \\
+This work v1 (adaptive $T \in [9,20]$ SOS) & $4.236396767$ & $4.251882337$ & $0.015486$ & $5.21\times$ narrower \\
+\textbf{This work v2 (exact $D=19$ overlapping SOS)} & $\mathbf{4.248908814}$ & $\mathbf{4.251882337}$ & $\mathbf{0.002974}$ & \textbf{Flagship exact} \\
+\emph{Exploratory FP64 only (\code{dualD20}, $r=6144$)} & \emph{$4.24917677$} & --- & --- & \emph{Unquantized FP64} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -291,27 +293,51 @@ The standalone script \cpath{verify_adaptive.py} loads \cpath{cert_adaptive_T20_
 \end{tabularx}
 \end{table}
 
+\section{Version~2 Upgrade: Exact \texorpdfstring{$D=19$}{D=19} Overlapping SOS (\texorpdfstring{$4.24890881$}{4.24890881}) and Lean~4 Continuous-to-Discrete Bridge}
+\label{sec:v2}
+
+To close the remaining gap from $4.236397$ to within $0.001091$ of $17/4 = 4.25$ and eliminate the unformalized continuous-to-discrete dependency, Version~2 introduces three exact upgrades verified by \cpath{verify_d19.py} and \cpath{lean/}:
+
+\begin{theorem}[Exact $R_U$ Bootstrap and $D=19$ Overlapping SOS Lower Bound]
+\label{thm:d19}
+The standalone exact verifier \cpath{verify_d19.py} certifies two zero-float bounds:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Stage~A (Directed-Line Lower Bound):} Using word-negation-symmetric rank-$176$ \code{int32} SOS factors in \cpath{cert_RU_n12_int32.npz} ($n=12$, $N_{\text{half}}=2{,}048$, $D=2^{16}$, column norm square $\le 3.044\times 10^{10} < 2^{52}$) and subtree weights $\{(10,5/20),\allowbreak\,(11,8/20),\allowbreak\,(12,7/20)\}$ with seed $r_0 = 4318/1024$, the $5$-line directed bootstrap proves
+  \[
+    R_U \;\ge\; \frac{9\,065\,043\,639}{2\,147\,483\,648} \;=\; 4.221239890437573\ldots \;>\; \frac{4322}{1024}.
+  \]
+  \item \textbf{Stage~B (Undirected-Line $D=19$ Overlapping SOS):} Over the $N = 10{,}632$-leaf complete prefix-free adaptive tree spanning depths $7\text{--}19$ (\cpath{cert_D19_blocks_int32.npz}, \cpath{cert_D19_U_int32.npz}), combining exact joint $2$-Lipschitz multi-orientation continuation, zero-leakage hierarchical $R_U = 4322/1024$ injection ($dw = \{17:3/10, 18:4/10, 19:3/10\}$), and the $2$-layer overlapping $256\times 256$ block-diagonal plus rank-$1{,}536$ \code{int32} SOS certificate $S = D_q^{-2}(U^\top U + \operatorname{blk}_0(L_A^\top L_A) + \operatorname{blk}_{128}(L_B^\top L_B)) \succeq 0$ ($D_q = 2^{17}$, $\max\|U_i\|_2^2 = 1.413\times 10^{11} < 2^{52}$, $\max(Q_B B D_q^2) = 8.874\times 10^{15} < 2^{62}$) yields the zero-float exact rational lower bound
+  \[
+    R \;\ge\; \frac{36\,497\,848\,799}{8\,589\,934\,592} \;=\; 4.248908813926391\ldots
+  \]
+  verified across all $10{,}632^2$ pairs plus arbitrary-precision Python \code{int} cross-checks on argmin $(862, 1241)$ and $200$ pairs in \cpath{verify_d19.py} ($\approx 30$\,s CPU, exit~$0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Lean~4 Kernel-Verified Continuous-to-Discrete Borel-Measurable Reduction]
+\label{thm:lean}
+In $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/GridReduction.lean}, $882$ LOC; \cpath{lean/opg-rendezvous-on-a-line.R1.H1.R1.lean}, $684$ LOC; \cpath{lean/opg-rendezvous-on-a-line.R1.H1.R1.H1.lean}, $87$ LOC; strictly standard axioms \code{[propext, Classical.choice, Quot.sound]}), we formalize the continuous-to-discrete reduction directly against \code{OMA.S\_opg\_rendezvous\_on\_a\_line.rendezvousValue}:
+a closed-form non-recursive rotated-coordinate staircase \code{gridU} resolves simultaneous diagonal-crossing tie-breaking, a $10$-line rational characterization (\code{hitsCell\_iff\_exists\_rat}) establishes Borel measurability, \code{gridOrientationMean\_le\_orientationMean} proves pointwise $4$-orientation dominance, and \code{rendezvousValue\_ge\_of\_tree\_bound} pushes any Borel probability law onto any finite complete \code{PrefixTree}.
+\end{theorem}
+
 \section{Scope, Boundaries, and Open Questions}
 \label{sec:scope}
 
 \paragraph{Explicit Boundaries.}
 Three boundaries should be stated clearly:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \emph{The $17/4 = 4.25$ conjecture remains open.} Our outward-rounded bracket $[4.236396767199,\allowbreak\, 4.251882336737]$ still strictly contains $17/4 = 4.25$, with a gap of $0.01360323$ below and $0.00188234$ above.
-  \item \emph{Continuous-to-step dependency.} The upper bound (Corollary~\ref{cor:upper}) holds unconditionally in Alpern's continuous $1$-Lipschitz model $\mathcal{R}$, whereas the lower bounds (Corollaries~\ref{cor:lower} and~\ref{cor:adaptive}) rely on Han--Du--Vera--Zuluaga~\cite[Theorem~1]{han2008improved} to pass from continuous paths to discrete unit-speed step strategies. Formalizing that discretization theorem alongside our integer certificates in a proof assistant (extending Tanaka~\cite{tanaka2026improved}) is a natural next step.
-  \item \emph{Undirected vs.\ directed line.} Because $B_{15}$ and $B_{\mathcal{L}}$ average over all four orientation pairs $(a, b) \in \{\pm 1\}^2$, Corollaries~\ref{cor:lower} and~\ref{cor:adaptive} bound the undirected symmetric rendezvous value $R$ rather than the directed-line value $R_U$ (which Tanaka~\cite{tanaka2026improved} bounds below by $4.199$).
+  \item \emph{The $17/4 = 4.25$ conjecture remains open.} Our flagship exact outward-rounded bracket $[4.248908813926,\allowbreak\, 4.251882336737]$ (width $0.00297352$) still strictly contains $17/4 = 4.25$, with a gap of $0.00109119$ below and $0.00188234$ above.
+  \item \emph{Exact certificates vs.\ exploratory FP64 optimization.} Only the integer/\code{Fraction} bounds from \cpath{verify.py}, \cpath{verify_adaptive.py}, and \cpath{verify_d19.py} are claimed as zero-float certified ($R \ge 4.248908813926\ldots$, $R_U \ge 4.221239890437\ldots$). Separately, an exploratory GPU run on a dual-guided depth-$20$ tree (\code{dualD20}, $N = 14{,}132$ leaves, rank $r = 6{,}144$ plus $2\times 256\times 256$ overlapping blocks) reached an unquantized FP64 lower bound of $4.24917677$ (gap $0.000823$ below $4.25$); this FP64 figure is reported strictly as a diagnostic roadmap benchmark rather than a zero-float certificate.
+  \item \emph{Lean~4 bridge scope.} The continuous-to-discrete Borel-measurable reduction is now kernel-verified in \cpath{lean/} (closing the continuous-to-step dependency noted in v1); verifying the large $10{,}632\times 10{,}632$ integer Gram matrix directly inside Lean~4 remains an engineering follow-up once a rational certificate crossing $17/4$ is obtained.
 \end{enumerate}
-
-\paragraph{Pushing Past $17/4$?}
-Going from the uniform $M = 15$ certificate ($4.231327$, $N = 16{,}384$) to the adaptive depth $9\text{--}20$ certificate ($4.236397$, $N = 20{,}956$) gained $+0.005070$ while increasing $N$ by only $1.28\times$ instead of $32\times$. Under raw $d/2$ residuals, however, the incremental gain per additional depth diminishes rapidly, confirming that crossing $17/4 = 4.25$ (should $R > 17/4$ hold) will likely require combining adaptive tree refinement with a sharper post-$m_{i,j}$ continuation lower bound replacing the pointwise $d/2$ light-cone residual.
 
 \section*{Reproducibility and AI-Assistance Disclosure}
 
 \paragraph{Reproducibility and Code Availability.}
-All scripts, certificates, and verification receipts are publicly available at \url{https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds}. The standalone verifiers \cpath{verify.py} and \cpath{verify_adaptive.py}, together with the certificates \cpath{policy_R29_int.tsv}, \cpath{cert_U_B15_int32.npy}, and \cpath{cert_adaptive_T20_int32.npz}, require only Python~3 and NumPy. Running \code{python3 verify.py} independently verifies the $M = 29$ upper bound and uniform $M = 15$ lower bound in $\approx 11\text{--}14$\,s; running \code{python3 verify\_adaptive.py} verifies binary-trie completeness, Cauchy--Schwarz bit-exactness, all $439{,}153{,}936$ pairs, and arbitrary-precision Python \code{int} cross-checks for the flagship adaptive $T \in [9, 20]$ lower bound in $\approx 70\text{--}86$\,s, exiting with code~$0$. Machine-readable checksums and verification receipts are recorded in \cpath{verify/verification_receipt.json}.
+All scripts, Lean~4 files, and certificates are available at \url{https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds}. Running \code{python3 verify\_d19.py} independently verifies Stage~A ($R_U \ge 4.22123989\ldots$) and Stage~B ($R \ge 4.24890881\ldots$) in $\approx 30$\,s on CPU with zero floating-point trust; \code{python3 verify.py} ($\approx 11$\,s) and \code{python3 verify\_adaptive.py} ($\approx 70$\,s) reproduce all v1 certificates.
 
 \paragraph{AI-Assistance Disclosure.}
-In preparing this research note, optimization experiments, exact verification code, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, solver prototyping, proof structuring, and manuscript editing. Every integer survival count, prefix-tree completeness check, Sum-of-Squares Gram bound, exact rational fraction, and inequality reported in this paper was deterministically verified by the standalone scripts \cpath{verify.py} and \cpath{verify_adaptive.py}; no LLM or external service is required to run or verify any result.
+In preparing this research note, Lean~4 formalization, optimization experiments, exact verification code, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, Lean tactic engineering, solver prototyping, and manuscript editing. Every integer survival count, prefix-tree completeness check, Sum-of-Squares Gram bound, exact rational fraction, and inequality reported in this paper was deterministically verified by \cpath{verify_d19.py}, \cpath{verify.py}, and \cpath{verify_adaptive.py}, and every Lean~4 theorem was verified by the Lean~4 kernel with zero \code{sorry} and standard axioms only; no LLM or external service is required to run or verify any result.
 
 {\small
 \bibliographystyle{plain}
