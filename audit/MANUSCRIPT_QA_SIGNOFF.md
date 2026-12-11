@@ -39,3 +39,12 @@
 
 ## 3. Signoff Gate
 Once **P1-1** (adding the 2-sentence symmetric branch in the proof of Theorem 2.2(2)) is patched and `main.pdf` is rebuilt, the *MOR* manuscript is ready for **`PASS`** signoff.
+
+---
+
+## Post-Fix Verification Addendum (`2026-12-10`)
+
+- **P1-1 (Symmetric Branch B in `thm:grid_reduction`(2)):** Resolved by explicitly splitting the step-validity proof into Branch A (`¬hitsCell(s, i_k, k - i_k)` with `i_{k+1} = i_k` via IVT) and Branch B (`hitsCell(s, i_k, k - i_k)` with `i_{k+1} = i_k + 1`, proving `u_s(k+1) = i_k + 1` and `v_s(k+1) = k - i_k`).
+- **P2-1 (Table 2 typography):** Replaced `\|col\|_2^2` with `\|\mathrm{col}\|_2^2` in Table 2.
+- **Final Rebuild:** `latexmk -pdf` exited `0`, `18` pages, `0` errors, `0` warnings, `0` overfull `\hbox`es.
+- **Updated Verdict:** **`PASS`** (`0` P0, `0` P1).

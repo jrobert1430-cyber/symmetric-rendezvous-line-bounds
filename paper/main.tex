@@ -10,82 +10,226 @@
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{enumitem}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!65!black,urlcolor=blue!55!black]{hyperref}
 \hypersetup{
-  pdftitle={Improved Exact-Rational Bounds for Alpern's Symmetric Rendezvous Value on the Line},
+  pdftitle={Improved Exact-Rational Bounds and Lean 4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line},
   pdfauthor={Josh Roberts}
 }
 \usepackage{url}
 \def\UrlBreaks{\do\/\do\_\do\-\do\.}
 
+\numberwithin{equation}{section}
 \emergencystretch=1.5em
+
 \newcommand{\code}[1]{{\normalfont\ttfamily\small\def\_{\textunderscore\penalty100\hskip0pt\relax}#1}}
 \newcommand{\cpath}[1]{{\normalfont\small\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\blk}{\operatorname{blk}}
+\newcommand{\alive}{\mathrm{alive}}
+\newcommand{\hit}{\mathrm{hit}}
+\newcommand{\dhgap}{\mathrm{dh}}
+\newcommand{\bon}{\operatorname{bon}}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-\newtheorem{remark}{Remark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
-\title{\textbf{Improved Exact-Rational Bounds and Lean~4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line}}
+\title{\Large\textbf{Improved Exact-Rational Bounds and Lean~4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line}}
 
-\author{Josh Roberts}
-\date{December 8, 2026}
+\author{Josh Roberts\thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-6232-3934}{0009-0005-6232-3934}. See the Reproducibility and AI-Assistance Disclosure section at the end of the paper.}}
+
+\date{December 10, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In Alpern's symmetric rendezvous search problem on the real line, two indistinguishable players start at distance $2$ with independent uniform orientations, move at maximum speed $1$, and follow a common randomized strategy to minimize their expected first meeting time $R$ (conjectured by Han, Du, Vera, and Zuluaga to be asymptotically $4.25$). We establish simultaneous exact-rational improvements on \emph{both} endpoints:
+In Alpern's symmetric rendezvous search problem on the real line, two indistinguishable players start at distance $2$ with independent uniform orientations, move at maximum speed $1$, and follow a common randomized strategy to minimize their expected first meeting time $R$ (conjectured by Han, Du, Vera, and Zuluaga to equal $17/4 = 4.25$). We establish simultaneous exact-rational improvements on \emph{both} endpoints:
 \[
 \frac{36\,497\,848\,799}{8\,589\,934\,592} \;\le\; R \;\le\; \frac{42\,510\,684\,588\,825\,889}{9\,998\,085\,841\,071\,226},
 \]
-or $4.248908813926\ldots \le R \le 4.251882336736\ldots$ (width $0.00297352\ldots$, only $0.001091$ below $17/4 = 4.25$), together with a non-circular exact directed-line lower bound $R_U \ge \frac{9\,065\,043\,639}{2\,147\,483\,648} = 4.221239890437\ldots > \frac{4322}{1024}$. This flagship exact interval contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) bracket $[4.1520,\,4.2574]$ by $35.45\times$ (closing $98.89\%$ of the lower gap to $17/4$), narrows Tanaka's Lean-verified interval $[4.199,\,4.25452]$ by $18.67\times$, and narrows the best prior combined public bracket $[4.199,\allowbreak\,4.252998]$ by $18.16\times$. For the upper bound, we characterize \emph{negative-drift} ($x_1 = +1,\, x_M = -d \le -1$) distance-preserving renewal blocks and exhibit an unconditional continuous-time 29-step integer policy on $3{,}600$ words. For the lower bound, we progress from our uniform $M = 15$ ($4.231326\ldots$) and adaptive $T \in [9,20]$ ($4.236396\ldots$) baselines to a $10{,}632$-leaf adaptive tree (depths $7\text{--}19$) combining exact joint $2$-Lipschitz continuation, zero-leakage hierarchical $R_U$ injection, and overlapping $2$-layer $256\times 256$ full-rank block-diagonal plus rank-$1{,}536$ \code{int32} Sum-of-Squares certificates (\cpath{verify_d19.py}, zero floating-point trust). We further formalize the continuous-to-discrete Borel-measurable rotated-coordinate staircase reduction in $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/}, standard axioms only), and report separately an unquantized FP64 exploratory lower bound of $4.24917677$ on a dual-guided depth-$20$ tree ($N=14{,}132$, $r=6{,}144$).
+or $4.248908813926\ldots \le R \le 4.251882336736\ldots$ (width $0.00297352\ldots$, within $0.001091$ below $17/4 = 4.25$), together with a non-circular exact lower bound on the directed-line symmetric rendezvous value,
+\[
+R_U \;\ge\; \frac{9\,065\,043\,639}{2\,147\,483\,648} \;=\; 4.221239890437\ldots \;>\; \frac{4322}{1024}.
+\]
+Our exact bracket contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) interval $[4.1520,\allowbreak\,4.2574]$ by $35.45\times$ (closing $98.89\%$ of the lower gap to $17/4$) and narrows recent 2026 unrefereed public benchmarks by over $18\times$. Three methodological advances enable this contraction: (i)~a Borel-measurable rotated-coordinate staircase reduction from continuous $1$-Lipschitz paths to arbitrary complete variable-depth prefix trees, formalized in $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/}, standard axioms only); (ii)~an endpoint characterization of negative-drift distance-preserving renewal blocks yielding an unconditional $29$-step continuous-time upper bound; and (iii)~a $10{,}632$-leaf adaptive tree (maximum depth $H = 19$) combining a non-circular $R_U$ fixed-point bootstrap, an exact four-case joint $2$-Lipschitz multi-orientation continuation bound, zero-leakage hierarchical subtree $R_U$ injection, and overlapping two-layer $256\times 256$ block-diagonal plus rank-$1{,}536$ integer Sum-of-Squares certificates verified with zero floating-point trust (\cpath{verify_d19.py}). We report separately an unquantized FP64 exploratory lower bound of $4.24917677$ on a dual-guided depth-$20$ tree ($N = 14{,}132$, $r = 6{,}144$).
 \end{abstract}
+
+\noindent\textbf{MSC 2020:} 91A24, 90C22, 90C20, 68V20.\\
+\textbf{Keywords:} symmetric rendezvous search; Alpern rendezvous value; sum-of-squares; exact rational certificates; adaptive prefix tree; Lean~4.
 
 \section{Introduction}
 \label{sec:intro}
 
-In Alpern's symmetric rendezvous search problem on the line~\cite{alpern1995rendezvous,alpern2003theory}, two indistinguishable players are placed on $\mathbb{R}$ at initial separation $2$ (without loss of generality at positions $0$ and $2$) and receive independent uniform orientations $a, b \in \{+1, -1\}$ unknown to either player. Each player chooses a continuous $1$-Lipschitz path $f : [0, \infty) \to \mathbb{R}$ with $f(0) = 0$ from a common Borel probability law $\mu$ on the space $\mathcal{R} = \{f \in C([0,\infty),\mathbb{R}) : f(0) = 0,\; |f(s) - f(t)| \le |s - t|\}$. Given independently sampled paths $(f, g) \sim \mu \otimes \mu$ and orientations $(a, b)$, their first meeting time is
+The rendezvous search problem, informally introduced by Alpern~\cite{alpern1976hide} in the tradition of search games~\cite{gal1980search,alpern2002rendezvous,alpern2003theory} and formalized on discrete locations by Anderson and Weber~\cite{anderson1990rendezvous} and on the real line by Alpern~\cite{alpern1995rendezvous}, asks how quickly two mobile players who cannot communicate can meet. In the \emph{symmetric rendezvous problem on the undirected real line}, two indistinguishable players are placed on $\R$ at initial separation $2$ (without loss of generality at positions $0$ and $2$) and receive independent uniform orientations $a, b \in \{+1, -1\}$ unknown to either player. Each player chooses a continuous $1$-Lipschitz trajectory $f : [0, \infty) \to \R$ with $f(0) = 0$ from a common Borel probability law $\mu$ on the path space
 \[
-T(f, g; a, b) \;=\; \inf\bigl\{t \ge 0 : a f(t) = 2 + b g(t)\bigr\} \;\in\; [0, \infty],
+\mathcal{R} \;=\; \bigl\{f \in C([0, \infty), \R) : f(0) = 0,\; |f(s) - f(t)| \le |s - t|\;\; \forall s, t \ge 0\bigr\},
 \]
-and the \emph{symmetric rendezvous value} on the undirected line is
+equipped with the subspace compact-open topology and its Borel $\sigma$-algebra. Given independently sampled paths $(f, g) \sim \mu \otimes \mu$ and orientations $(a, b) \in \{\pm 1\}^2$, their first meeting time is
+\[
+T(f, g; a, b) \;=\; \inf\bigl\{t \ge 0 : a f(t) = 2 + b g(t)\bigr\} \;\in\; [0, \infty]
+\]
+(with $\inf \emptyset = \infty$). Defining the four-orientation mean $T_{\mathrm{mean}}(f, g) = \frac{1}{4}\sum_{(a,b) \in \{\pm 1\}^2} T(f, g; a, b)$, the \emph{undirected symmetric rendezvous value} on the line is
 \begin{equation}
 \label{eq:Rdef}
-R \;=\; \inf_{\mu} \; \mathbb{E}_{(f,g) \sim \mu \otimes \mu}\!\left[\frac{1}{4}\sum_{(a,b) \in \{\pm 1\}^2} T(f, g; a, b)\right].
+R \;=\; \inf_{\mu} \; \E_{(f,g) \sim \mu \otimes \mu}\!\bigl[T_{\mathrm{mean}}(f, g)\bigr].
 \end{equation}
+We will also make essential use of the \emph{directed-line symmetric rendezvous value} $R_U$, where the two players share a common known positive direction ($a = b$) but do not know who starts at $0$ and who starts at $2$ (equivalently, $(a, b)$ is uniform on $\{(+1, +1), (-1, -1)\}$):
+\begin{equation}
+\label{eq:RUdef}
+T_{\mathrm{dir}}(f, g) \;=\; \frac{1}{2}\bigl(T(f, g; +1, +1) + T(f, g; -1, -1)\bigr), \qquad R_U \;=\; \inf_{\mu} \; \E_{(f,g) \sim \mu \otimes \mu}\!\bigl[T_{\mathrm{dir}}(f, g)\bigr].
+\end{equation}
+Since any undirected strategy can be simulated on the directed line by flipping each player's trajectory independently with a fair coin, $R_U \le R$ holds automatically.
 
-Since Alpern's original upper bound $R \le 5$~\cite{alpern1995rendezvous}, steady progress tightened the upper bound through Anderson and Essegaier ($4.5678$)~\cite{anderson1995rendezvous}, Baston ($4.4182$)~\cite{baston1999two}, and Uthaisombut ($4.3931$)~\cite{uthaisombut2006symmetric}. In a landmark study, Han, Du, Vera, and Zuluaga~\cite{han2008improved} proved that the continuous optimization~\eqref{eq:Rdef} reduces without loss of generality to discrete unit-speed grid strategies moving $\pm 1$ on each unit time interval (no pauses, turning only at integer times;~\cite[Theorem~1]{han2008improved}), established the peer-reviewed benchmark interval $4.1520 \le R \le 4.2574$ using semidefinite programming and 15-step Markovian block policies, and conjectured that $R$ equals (asymptotically) $17/4 = 4.25$ (while discrete-location analogues such as $K_3$ were later resolved by Weber~\cite{weber2012optimal}).
+Following Alpern's initial upper bound $R \le 5$~\cite{alpern1995rendezvous}, successive improvements tightened the upper bound through Anderson and Essegaier ($4.5678$)~\cite{anderson1995rendezvous}, Baston ($4.4182$)~\cite{baston1999two}, and Uthaisombut ($4.3931$)~\cite{uthaisombut2006symmetric}, alongside closely related minimax, unknown-distance, and interval/circle variants~\cite{lim1996minimax,baston1998rendezvous,howard1999rendezvous}. In a landmark study, Han, Du, Vera, and Zuluaga~\cite{han2008improved} proved that the continuous optimization~\eqref{eq:Rdef} reduces without loss of generality to discrete unit-speed grid strategies moving $\pm 1$ on each unit time interval (turning only at integer times;~\cite[Theorem~1]{han2008improved}), established the peer-reviewed benchmark interval $4.1520 \le R \le 4.2574$ using semidefinite programming and $15$-step Markovian block policies, and conjectured that $R$ equals $17/4 = 4.25$ (while discrete-location analogues such as $K_3$ were later resolved exactly by Weber~\cite{weber2012optimal}).
 
-Recently, renewed computational and formal efforts (non-refereed public posts as of December 7, 2026) narrowed both ends of the continuous-line problem. In November 2026, Codex with Rowland~\cite{rowland2026policy} constructed a 24-step return-home ($x_{24} = 0$) renewal policy achieving $R \le 8502716049883161287 / 1999178267027596331 \approx 4.2531054834$, and Master~\cite{master2026approximating} proved that $n$-step repeated blocks (including odd blocks $n = 2m+3$ formed by appending a 3-step meeting rule) approximate $R$ to within $O(1/n)$ while improving the 24-step return-home upper bound to $R \le 6073201717256563 / 1427981319870299 = 4.252998013873\ldots$ on $2{,}487$ words. In December 2026, Tanaka (\cpath{truth-mines})~\cite{tanaka2026improved} published a machine-checked Lean~4.35.0 formalization certifying $4199/1000 = 4.199 \le R_U \le R \le 425452/100000 = 4.25452$ (via a 9-step exact integer Cholesky lower bound and an 18-step, 372-generator upper bound, where $R_U \le R$ is the directed-line value).
+More recently, unrefereed public notes and formalization repositories (as of December 2026) narrowed both endpoints beyond Han--Du--Vera--Zuluaga (2008): Rowland and Codex~\cite{rowland2026policy} reported a $24$-step return-home ($x_{24} = 0$) renewal policy achieving $R \le 4.2531054834$; Master~\cite{master2026approximating} studied $n$-step block approximations and reported an improved $24$-step return-home upper bound $R \le 4.2529980139$; and Tanaka~\cite{tanaka2026improved} published a Lean~4 formalization certifying $4.199 \le R_U \le R \le 4.25452$. Because these 2026 notes are non-refereed public posts, we benchmark primarily against the peer-reviewed record of Han--Du--Vera--Zuluaga~\cite{han2008improved} while also recording comparisons against these public 2026 bounds in Table~\ref{tab:records}.
 
 \paragraph{Overview of Contributions.}
-Two distinct bottlenecks kept the symmetric rendezvous bracket wide. On the upper-bound side, prior 24-step numerical policies~\cite{rowland2026policy,master2026approximating} enforced return-home blocks ($x_M = 0$, even $M$), whereas normalized optimal finite-horizon paths start at $+1$ and naturally drift negative. On the lower-bound side, dense interior-point SDP relaxations of the $N = 2^{M-1}$ prefix standard quadratic program hit $O(N^3)$ memory and compute walls around $M \approx 9\text{--}10$, while uniform horizon $M = 20$ requires $2^{19} = 524{,}288$ leaves. This paper addresses both bottlenecks simultaneously: (i) Theorem~\ref{thm:renewal} gives a simple endpoint characterization of negative-drift blocks ($x_1 = +1,\, x_M = -d \le -1$ for all $M \ge 3$ with $1 \le d \le M - 2$ and $d \equiv M \pmod 2$, covering both odd $M \ge 3$ and even $M \ge 4$) that automatically preserve distance $+2$ with \emph{zero} opposite-orientation survival (complementing Master's~\cite{master2026approximating} odd-block construction without needing an appended 3-step rule), yielding an unconditional $M = 29$ upper bound of $4.2518823367\ldots$; (ii) Theorems~\ref{thm:sos} and~\ref{thm:adaptive_tree} show how low-rank Burer--Monteiro Sum-of-Squares certificates can be quantized into compact integer matrices $U \in \mathbb{Z}^{r \times N}$ and evaluated over \emph{adaptive non-uniform complete prefix trees} (merging high-margin leaves down to depth $9$ while refining active leaves out to depth $20$ with only $N = 20{,}956$ leaves, $25.02\times$ smaller than uniform $M=20$), closing $73.33\%$ of the lower gap from Tanaka to $17/4$ (and $86.12\%$ of the lower gap from Han--Du--Vera--Zuluaga to $17/4$). At the same time, our certified interval still strictly encloses $17/4 = 4.25$, clarifying what remains open and demonstrating how dual SOS margin pruning directly breaks the uniform $2^{M-1}$ exponential wall.
+Three bottlenecks kept the certified symmetric rendezvous interval wide and left continuous-to-discrete lower bounds reliant on an unformalized paper argument:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Kernel-verified continuous-to-discrete Borel-measurable reduction (Section~\ref{sec:grid}):} In Theorem~\ref{thm:grid_reduction}, we construct a closed-form, non-recursive rotated-coordinate staircase map \code{gridU} that resolves simultaneous diagonal-crossing tie-breaking canonically, prove Borel measurability via a rational $F_\sigma$ characterization, establish pointwise four-orientation dominance in $[0, \infty]$, and push any Borel probability law onto an arbitrary finite complete variable-depth prefix tree. The complete reduction is kernel-verified in $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/}, strictly standard axioms \code{[propext, Classical.choice, Quot.sound]}), supplemented by a two-line discrete sign-normalization lemma and directed-line $R_U$ corollary.
+  \item \emph{Negative-drift distance-preserving renewal upper bound (Section~\ref{sec:upper}):} Prior $24$-step numerical policies enforced return-home ($x_M = 0$, even $M$) blocks, whereas optimal finite-horizon paths start at $+1$ and naturally drift negative. Theorem~\ref{thm:renewal} characterizes negative-drift blocks ($x_1 = +1$, $x_M = -d \le -1$ with $d \equiv M \pmod 2$) that automatically preserve separation $+2$ with \emph{zero} opposite-orientation survival by the Intermediate Value Theorem. Applied at $M = 29$ on $3{,}600$ integer-weighted words (\cpath{policy_R29_int.tsv}), this certifies $R \le 42\,510\,684\,588\,825\,889 / 9\,998\,085\,841\,071\,226 = 4.251882336736\ldots$ unconditionally in continuous time.
+  \item \emph{Non-circular $R_U$ bootstrap, joint $2$-Lipschitz continuation, hierarchical $R_U$ injection, and overlapping block-diagonal SOS (Sections~\ref{sec:lower}--\ref{sec:v2}):} Dense interior-point SDPs on the $N = 2^{M-1}$ prefix standard quadratic program hit $O(N^3)$ scaling walls around $M \approx 9\text{--}10$. Progressing from our exact uniform $M = 15$ ($4.231326970\ldots$) and adaptive depth $9\text{--}20$ ($4.236396767\ldots$) baselines, Section~\ref{sec:v2} proves: (a)~a non-circular fixed-point bootstrap (Theorem~\ref{thm:ru_bootstrap}) certifying $R_U \ge 9\,065\,043\,639 / 2\,147\,483\,648 = 4.221239890437\ldots > 4322/1024$ using word-negation-symmetric rank-$176$ \code{int32} SOS factors; (b)~an exact four-case unequal-depth joint $2$-Lipschitz multi-orientation bonus via disjoint step-type counting and opposite-sign slack conservation (Lemma~\ref{lem:joint_2lip}); (c)~a zero-leakage ancestor-weight partition-of-unity $R_U$ injection (Theorem~\ref{thm:hier_ru}) over a $10{,}632$-leaf adaptive tree of depths $7\text{--}19$ ($24.66\times$ smaller than uniform $2^{18} = 262{,}144$); and (d)~a two-layer overlapping $256\times 256$ block-diagonal plus rank-$1{,}536$ exact \code{int32} SOS certificate (Theorem~\ref{thm:overlapping_sos}), certifying
+  \[
+  R \;\ge\; \frac{36\,497\,848\,799}{8\,589\,934\,592} \;=\; 4.248908813926\ldots
+  \]
+  with zero floating-point trust (\cpath{verify_d19.py}). This contracts the Han--Du--Vera--Zuluaga (2008) bracket by $35.45\times$ and closes $98.89\%$ of the lower gap from HDVZ to $17/4$ (and $97.86\%$ of the lower gap from Tanaka~\cite{tanaka2026improved} to $17/4$).
+\end{enumerate}
+
+At the same time, our certified interval $[4.248908813926,\,4.251882336737]$ still strictly encloses $17/4 = 4.25$, so determining whether $R = 17/4$ remains open (Section~\ref{sec:scope}).
 
 \begin{table}[t]
 \centering
-\caption{Comparison of exact certified bounds on Alpern's symmetric rendezvous value $R$ against published and 2026 public records. Width contractions are computed from exact rational arithmetic against our flagship v2 exact $D=19$ overlapping SOS lower bound (\cpath{verify_d19.py}) and $M = 29$ upper bound.}
+\caption{Comparison of exact certified bounds on Alpern's symmetric rendezvous value $R$ against the peer-reviewed benchmark of Han--Du--Vera--Zuluaga (2008) and 2026 unrefereed public benchmarks. Width contractions are computed in exact rational arithmetic against our flagship $H = 19$ overlapping SOS lower bound (\cpath{verify_d19.py}) and $M = 29$ upper bound (\cpath{verify.py}).}
 \label{tab:records}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X r r r r @{}}
 \toprule
 \textbf{Source} & \textbf{Lower Bound} & \textbf{Upper Bound} & \textbf{Width} & \textbf{Gain (Ours)} \\
 \midrule
 Han--Du--Vera--Zuluaga (2008)~\cite{han2008improved} & $4.152000000$ & $4.257400000$ & $0.105400$ & $35.45\times$ narrower \\
-Rowland (Nov.~2026)~\cite{rowland2026policy} & --- & $4.253105483$ & --- & $-0.001223$ UB \\
-Master (Nov.~2026)~\cite{master2026approximating} & --- & $4.252998014$ & --- & $-0.001116$ UB \\
-Tanaka (Dec.~2026, Lean~4)~\cite{tanaka2026improved} & $4.199000000$ & $4.254520000$ & $0.055520$ & $18.67\times$ narrower \\
+Rowland \& Codex (Nov.~2026, unref.)~\cite{rowland2026policy} & --- & $4.253105483$ & --- & $-0.001223$ UB \\
+Master (Nov.~2026, unref.)~\cite{master2026approximating} & --- & $4.252998014$ & --- & $-0.001116$ UB \\
+Tanaka (Dec.~2026, unref., Lean~4)~\cite{tanaka2026improved} & $4.199000000$ & $4.254520000$ & $0.055520$ & $18.67\times$ narrower \\
 Best prior combined~\cite{tanaka2026improved,master2026approximating} & $4.199000000$ & $4.252998014$ & $0.053998$ & $18.16\times$ narrower \\
 \midrule
-This work v1 (uniform $M = 15$ SOS) & $4.231326970$ & $4.251882337$ & $0.020555$ & $6.91\times$ narrower \\
-This work v1 (adaptive $T \in [9,20]$ SOS) & $4.236396767$ & $4.251882337$ & $0.015486$ & $5.21\times$ narrower \\
-\textbf{This work v2 (exact $D=19$ overlapping SOS)} & $\mathbf{4.248908814}$ & $\mathbf{4.251882337}$ & $\mathbf{0.002974}$ & \textbf{Flagship exact} \\
-\emph{Exploratory FP64 only (\code{dualD20}, $r=6144$)} & \emph{$4.24917677$} & --- & --- & \emph{Unquantized FP64} \\
+This work: uniform $M = 15$ SOS (\cpath{verify.py}) & $4.231326970$ & $4.251882337$ & $0.020555$ & $6.91\times$ narrower \\
+This work: adaptive $d \in [9,20]$ (\cpath{verify_adaptive.py}) & $4.236396767$ & $4.251882337$ & $0.015486$ & $5.21\times$ narrower \\
+\textbf{This work: exact $H = 19$ overlapping SOS} & $\mathbf{4.248908814}$ & $\mathbf{4.251882337}$ & $\mathbf{0.002974}$ & \textbf{Flagship exact} \\
+\emph{Exploratory FP64 only (\code{dualD20}, $r = 6{,}144$)} & \emph{$4.24917677$} & --- & --- & \emph{Unquantized FP64} \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\section{Continuous-to-Discrete Borel-Measurable Reduction}
+\label{sec:grid}
+
+Han, Du, Vera, and Zuluaga~\cite[Theorem~1]{han2008improved} proved that continuous $1$-Lipschitz strategies can be discretized to unit-speed integer-turning grid walks without increasing the rendezvous value. When formalizing this argument in a proof assistant, two subtleties surface: (i)~a continuous trajectory in rotated coordinates can pass directly through an integer lattice corner $(a, b)$, crossing a diagonal simultaneously without entering either adjacent open cell; and (ii)~any deterministic discretization map $\mathcal{R} \to \{+1, -1\}^{\N}$ must be proved \emph{Borel measurable} so that pushing forward an arbitrary Borel probability law $\mu$ on $\mathcal{R}$ yields a well-defined discrete law on $\{+1, -1\}^{\N}$.
+
+We resolve both issues with a closed-form, non-recursive rotated-coordinate staircase map.
+
+\begin{definition}[Rotated Coordinates, Cell Hitting, and Canonical Staircase]
+\label{def:gridU}
+For any path $s \in \mathcal{R}$ and $t \ge 0$, define the rotated coordinates
+\[
+u_s(t) \;=\; \frac{t + s(t)}{2}, \qquad v_s(t) \;=\; \frac{t - s(t)}{2}.
+\]
+Since $s(0) = 0$ and $|s(t_2) - s(t_1)| \le t_2 - t_1$ for $0 \le t_1 \le t_2$, both $u_s$ and $v_s$ are continuous, non-decreasing, $1$-Lipschitz functions satisfying $u_s(0) = v_s(0) = 0$, $u_s(t) + v_s(t) = t$, and $u_s(t) - v_s(t) = s(t)$. For integers $i, j \in \N$, say that $s$ \emph{hits cell $(i, j)$}, written $\operatorname{hitsCell}(s, i, j)$, if there exists $t \ge 0$ such that $\lfloor u_s(t) \rfloor = i$ and $\lfloor v_s(t) \rfloor = j$.
+
+For each integer $k \in \N$, set $i_k(s) = \lfloor u_s(k) \rfloor$ and define the canonical staircase coordinate and discrete walk position by
+\begin{equation}
+\label{eq:gridU}
+\operatorname{gridU}(s, k) \;=\;
+\begin{cases}
+i_k(s), & \text{if } \operatorname{hitsCell}\bigl(s,\, i_k(s),\, k - i_k(s)\bigr),\\
+i_k(s) + 1, & \text{otherwise},
+\end{cases}
+\qquad
+\operatorname{gridStep}(s, k) \;=\; 2\operatorname{gridU}(s, k) - k.
+\end{equation}
+\end{definition}
+
+For discrete walks $X, Y : \N \to \Z$ with $X(0) = Y(0) = 0$ and $X(k+1) - X(k) \in \{\pm 1\}$, define the discrete first hitting time $\operatorname{gridFirstHit}(a, b, X, Y) = \inf\{k \in \N : a X(k) = 2 + b Y(k)\} \in \N \cup \{\infty\}$ and discrete four-orientation mean $T_{\mathrm{mean}}^{\mathrm{disc}}(X, Y) = \frac{1}{4}\sum_{(a,b) \in \{\pm 1\}^2} \operatorname{gridFirstHit}(a, b, X, Y)$.
+
+\begin{theorem}[Borel-Measurable Staircase Reduction to Variable-Depth Prefix Trees]
+\label{thm:grid_reduction}
+The map $s \mapsto \operatorname{gridStep}(s, \cdot)$ satisfies the following properties:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Rational $F_\sigma$ Borel measurability:} For all $i, j \in \N$, $\operatorname{hitsCell}(s, i, j)$ holds if and only if there exists a nonnegative rational $q \in \Q_{\ge 0}$ with $i \le u_s(q) < i + 1$ and $j \le v_s(q) < j + 1$. Consequently $\{s \in \mathcal{R} : \operatorname{hitsCell}(s, i, j)\}$ is Borel measurable, and $s \mapsto \operatorname{gridStep}(s, k)$ is Borel measurable for every $k \in \N$.
+  \item \textbf{Unit-speed validity:} For every $s \in \mathcal{R}$ and $k \in \N$, $\operatorname{gridU}(s, 0) = 0$ and $\operatorname{gridU}(s, k) \le \operatorname{gridU}(s, k+1) \le \operatorname{gridU}(s, k) + 1$; equivalently, $\operatorname{gridStep}(s, 0) = 0$ and $\operatorname{gridStep}(s, k+1) - \operatorname{gridStep}(s, k) \in \{+1, -1\}$.
+  \item \textbf{Pointwise orientation dominance:} For all $f, g \in \mathcal{R}$ and every $(a, b) \in \{+1, -1\}^2$,
+  \[
+  \operatorname{gridFirstHit}\bigl(a, b, \operatorname{gridStep}(f), \operatorname{gridStep}(g)\bigr) \;\le\; T(f, g; a, b) \qquad \text{in } [0, \infty],
+  \]
+  and hence $T_{\mathrm{mean}}^{\mathrm{disc}}(\operatorname{gridStep}(f), \operatorname{gridStep}(g)) \le T_{\mathrm{mean}}(f, g)$.
+  \item \textbf{Variable-depth prefix-tree pushforward:} Let $\mathcal{L}$ be the leaf set of any finite complete prefix-free binary tree over $\{+1, -1\}^*$, and let $B : \mathcal{L} \times \mathcal{L} \to [0, \infty)$ be any matrix such that $B(u, v) \le T_{\mathrm{mean}}^{\mathrm{disc}}(X, Y)$ whenever the discrete step sequences of $X, Y$ have prefixes $u, v \in \mathcal{L}$. Then
+  \[
+  R \;\ge\; \min_{p \in \Delta^{\mathcal{L}}} p^\top B p.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)~Rational characterization and measurability.} If $q \in \Q_{\ge 0}$ satisfies $i \le u_s(q) < i+1$ and $j \le v_s(q) < j+1$, then $t = q$ witnesses $\operatorname{hitsCell}(s, i, j)$. Conversely, suppose $u_s(t) \in [i, i+1)$ and $v_s(t) \in [j, j+1)$ for some $t \ge 0$. By continuity of $u_s$ and $v_s$, there exists $\delta > 0$ such that $u_s(\tau) < i+1$ and $v_s(\tau) < j+1$ for all $\tau \in [t, t + \delta)$. By monotonicity of $u_s$ and $v_s$, we also have $i \le u_s(t) \le u_s(\tau)$ and $j \le v_s(t) \le v_s(\tau)$ on $[t, t + \delta)$. Picking any rational $q \in \Q_{\ge 0} \cap (t, t+\delta)$ yields the equivalence. For each fixed $q \in \Q_{\ge 0}$, evaluation $s \mapsto s(q)$ is continuous in the compact-open topology, so $s \mapsto (u_s(q), v_s(q))$ is continuous and $\{s : i \le u_s(q) < i+1 \text{ and } j \le v_s(q) < j+1\}$ is Borel. Taking the countable union over $q \in \Q_{\ge 0}$ proves that $\{s : \operatorname{hitsCell}(s, i, j)\}$ is Borel ($F_\sigma$). Since $\operatorname{gridU}(s, k)$ is defined piecewise by $\{s : \lfloor u_s(k) \rfloor = m\}$ and $\{s : \operatorname{hitsCell}(s, m, k-m)\}$, $s \mapsto \operatorname{gridU}(s, k)$ and $s \mapsto \operatorname{gridStep}(s, k)$ are Borel measurable.
+
+\emph{(2)~Diagonal uniqueness and unit-speed validity.} We first note that for any $k \in \N$, $s$ can hit at most one cell $(a, b)$ on the diagonal $a + b = k$: if $(a_1, b_1)$ is hit at $t_1$ and $(a_2, b_2)$ at $t_2$ with $t_1 \le t_2$, then monotonicity gives $a_1 \le a_2$ and $b_1 \le b_2$, so $a_1 + b_1 = a_2 + b_2$ forces $(a_1, b_1) = (a_2, b_2)$. Next, if $\operatorname{hitsCell}(s, a, b)$ holds at $t_0$, then $t_0 = u_s(t_0) + v_s(t_0) \ge a + b =: k$. Since $u_s(k) + v_s(k) = k$ and $u_s, v_s$ are non-decreasing, $u_s(k) \le u_s(t_0) < a+1$ and $v_s(k) \le v_s(t_0) < b+1$, whence $i_k(s) \le a$ and $k - i_k(s) - 1 \le \lfloor v_s(k) \rfloor \le b = k - a$, so $a \in \{i_k(s), i_k(s) + 1\}$. By diagonal uniqueness, $\operatorname{hitsCell}(s, i_k(s), k - i_k(s))$ holds if and only if $a = i_k(s)$, proving the key cell-locking identity:
+\begin{equation}
+\label{eq:cell_lock}
+\operatorname{hitsCell}(s, a, b) \implies \operatorname{gridU}(s, a + b) \;=\; a.
+\end{equation}
+At $k = 0$, $u_s(0) = v_s(0) = 0$ witnesses $\operatorname{hitsCell}(s, 0, 0)$, so $\operatorname{gridU}(s, 0) = 0$. For $k \mapsto k+1$, $1$-Lipschitzness of $u_s$ gives $0 \le u_s(k+1) - u_s(k) \le 1$, so $i_{k+1} \in \{i_k, i_k + 1\}$. There are two non-trivial branches to verify $\operatorname{gridU}(s, k) \le \operatorname{gridU}(s, k+1) \le \operatorname{gridU}(s, k) + 1$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Branch~A ($\neg\operatorname{hitsCell}(s, i_k, k - i_k)$ and $i_{k+1} = i_k$):} Here $\operatorname{gridU}(s, k) = i_k + 1$, and we must rule out $\operatorname{gridU}(s, k+1) = i_k$. If $\operatorname{hitsCell}(s, i_k, k + 1 - i_k)$ held at some $t_1$, we would have $u_s(k) < i_k + 1$, $v_s(k) < k - i_k$ (since $(i_k, k - i_k)$ is not hit), and $v_s(t_1) \ge k + 1 - i_k$. By the Intermediate Value Theorem on $v_s$ over $[k, t_1]$, there exists $\tau \in [k, t_1]$ with $v_s(\tau) = k - i_k$; monotonicity gives $i_k \le u_s(k) \le u_s(\tau) \le u_s(t_1) < i_k + 1$, contradicting $\neg\operatorname{hitsCell}(s, i_k, k - i_k)$. Hence $\operatorname{gridU}(s, k+1) = i_k + 1 = \operatorname{gridU}(s, k)$.
+  \item \emph{Branch~B ($\operatorname{hitsCell}(s, i_k, k - i_k)$ and $i_{k+1} = i_k + 1$):} Here $\operatorname{gridU}(s, k) = i_k$, and we must rule out $\operatorname{gridU}(s, k+1) = i_k + 2$. Let $t_0 \ge 0$ witness $\operatorname{hitsCell}(s, i_k, k - i_k)$, so $u_s(t_0) < i_k + 1 \le u_s(k+1)$ and $v_s(t_0) \ge k - i_k$. Monotonicity of $u_s$ forces $t_0 < k+1$, whence $k - i_k \le v_s(t_0) \le v_s(k+1) = (k+1) - u_s(k+1) \le k - i_k$. Thus $u_s(k+1) = i_k + 1$ and $v_s(k+1) = k - i_k$, so $t = k+1$ witnesses $\operatorname{hitsCell}(s, i_k + 1, k - i_k)$, giving $\operatorname{gridU}(s, k+1) = i_k + 1 = \operatorname{gridU}(s, k) + 1$.
+\end{itemize}
+In all remaining combinations of $(i_{k+1} - i_k)$ and cell hitting, $\operatorname{gridU}(s, k+1) - \operatorname{gridU}(s, k) \in \{0, 1\}$ holds trivially, completing~(2). (When $(u_s, v_s)$ passes diagonally through an integer corner $(a, b)$ directly from $(a-1, b-1)$, neither $(a-1, b)$ nor $(a, b-1)$ is hit, so~\eqref{eq:gridU} canonically selects $\operatorname{gridU}(s, a+b-1) = a$ and $\operatorname{gridU}(s, a+b) = a$.)
+
+\emph{(3)~Pointwise four-orientation dominance.} Fix $(a, b) \in \{\pm 1\}^2$ and any meeting time $t_0 \ge 0$ satisfying $a f(t_0) = 2 + b g(t_0)$. Using $f = u_f - v_f$, $g = u_g - v_g$, and $u_f + v_f = u_g + v_g = t_0$, direct algebra gives the exact shift-and-swap identities at $t_0$:
+\begin{align*}
+(a, b) = (+1, +1) &\implies u_f(t_0) = u_g(t_0) + 1,\;\; v_g(t_0) = v_f(t_0) + 1,\\
+(a, b) = (+1, -1) &\implies u_f(t_0) = v_g(t_0) + 1,\;\; u_g(t_0) = v_f(t_0) + 1,\\
+(a, b) = (-1, +1) &\implies v_f(t_0) = u_g(t_0) + 1,\;\; v_g(t_0) = u_f(t_0) + 1,\\
+(a, b) = (-1, -1) &\implies v_f(t_0) = v_g(t_0) + 1,\;\; u_g(t_0) = u_f(t_0) + 1.
+\end{align*}
+Set $k = \lfloor u_f(t_0) \rfloor + \lfloor v_f(t_0) \rfloor \le u_f(t_0) + v_f(t_0) = t_0$. Because all four rotated coordinates are nonnegative and $\lfloor x + 1 \rfloor = \lfloor x \rfloor + 1$, in every one of the four cases we obtain $\lfloor u_g(t_0) \rfloor + \lfloor v_g(t_0) \rfloor = k$ as well. Moreover, $t_0$ witnesses both $\operatorname{hitsCell}(f, \lfloor u_f(t_0) \rfloor, \lfloor v_f(t_0) \rfloor)$ and $\operatorname{hitsCell}(g, \lfloor u_g(t_0) \rfloor, \lfloor v_g(t_0) \rfloor)$, so~\eqref{eq:cell_lock} fires on \emph{both} paths (independent of corner tie-breaking): $\operatorname{gridU}(f, k) = \lfloor u_f(t_0) \rfloor$ and $\operatorname{gridU}(g, k) = \lfloor u_g(t_0) \rfloor$. Substituting $\operatorname{gridStep}(\cdot, k) = 2\operatorname{gridU}(\cdot, k) - k$ immediately yields $a \operatorname{gridStep}(f, k) = 2 + b \operatorname{gridStep}(g, k)$ in all four cases. Thus $\operatorname{gridFirstHit}(a, b, \operatorname{gridStep}(f), \operatorname{gridStep}(g)) \le k \le t_0$. Taking the infimum over all meeting times $t_0$ (with the inequality trivial when the meeting set is empty, since $\cdot \le \infty$) proves~(3).
+
+\emph{(4)~Prefix-tree pushforward.} Let $\mu$ be any Borel probability measure on $\mathcal{R}$. By~(1) and~(2), the map $\phi : \mathcal{R} \to \{+1, -1\}^{\N}$ sending $s$ to its step sequence $\phi(s)_k = \operatorname{gridStep}(s, k+1) - \operatorname{gridStep}(s, k)$ is Borel measurable, so each leaf cylinder $E_u = \{s \in \mathcal{R} : u \prec \phi(s)\}$ ($u \in \mathcal{L}$) is Borel measurable, and $\{E_u\}_{u \in \mathcal{L}}$ partitions $\mathcal{R}$ because $\mathcal{L}$ is finite, complete, and prefix-free. Setting $p_u = \mu(E_u)$ gives $p \in \Delta^{\mathcal{L}}$. By~(3) and monotonicity of the extended Lebesgue integral over $(\mathcal{R} \times \mathcal{R}, \mu \otimes \mu)$ (with $0 \cdot B(u, v) = 0$ on empty cylinders),
+\[
+\E_{\mu \otimes \mu}[T_{\mathrm{mean}}(f, g)] \;\ge\; \int_{\mathcal{R} \times \mathcal{R}} \sum_{u, v \in \mathcal{L}} B(u, v) \1_{E_u \times E_v}(f, g)\,d(\mu \otimes \mu) \;=\; \sum_{u, v \in \mathcal{L}} p_u p_v B(u, v) \;=\; p^\top B p.
+\]
+Taking the infimum over all Borel probability measures $\mu$ yields $R \ge \min_{p \in \Delta^{\mathcal{L}}} p^\top B p$.
+\end{proof}
+
+Two immediate corollaries connect Theorem~\ref{thm:grid_reduction} to our $+1$-rooted undirected certificates and to the directed-line value $R_U$.
+
+\begin{corollary}[Discrete Sign Normalization and Directed-Line Discretization]
+\label{cor:sign_and_RU}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Sign normalization ($+1$-rooted trees):} Let $\nu : \{+1, -1\}^{\N} \to \{+1\} \times \{+1, -1\}^{\N}$ be the measurable involution $\nu(w) = w$ if $w_1 = +1$ and $\nu(w) = -w$ if $w_1 = -1$. Negating a path merely permutes $(a, b) \mapsto (\pm a, b)$ and leaves $T_{\mathrm{mean}}^{\mathrm{disc}}$ invariant pointwise, so pushing $\phi_* \mu$ forward by $\nu$ concentrates all mass on $\{w : w_1 = +1\}$ without altering expected undirected meeting time. Hence Theorem~\ref{thm:grid_reduction}(4) holds verbatim for complete prefix-free trees $\mathcal{L}$ rooted at $+1$.
+  \item \textbf{Directed-line equivalence ($R_U^{\mathrm{disc}} = R_U$):} Applying Theorem~\ref{thm:grid_reduction}(3) to $(a, b) \in \{(+1, +1),\allowbreak\, (-1, -1)\}$ gives $R_U \ge R_U^{\mathrm{disc}}$, where $R_U^{\mathrm{disc}}$ is the infimum of $\E_{\mu \otimes \mu}[T_{\mathrm{dir}}^{\mathrm{disc}}]$ over Borel laws $\mu$ on $\{+1, -1\}^{\N}$. Conversely, piecewise-linear unit-speed interpolation $\{+1, -1\}^{\N} \hookrightarrow \mathcal{R}$ is continuous (hence Borel measurable) and preserves hitting times by Lemma~\ref{lem:parity} below, so $R_U = R_U^{\mathrm{disc}}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Lean~4 Kernel Verification of Theorem~\ref{thm:grid_reduction}]
+\label{rem:lean_bridge}
+Theorem~\ref{thm:grid_reduction} is formally kernel-verified in $1{,}653$ lines of \code{sorry}-free Lean~4~\cite{demoura2021lean4} across three modules in \cpath{lean/}: \cpath{GridReduction.lean} ($882$~LOC, containing \code{hitsCell\_iff\_exists\_rat}, \code{gridU\_step\_bounds}, \code{gridOrientationMean\_le\_orientationMean}, and \code{rendezvousValue\_ge\_of\_tree\_bound}), \cpath{opg-rendezvous-on-a-line.R1.H1.R1.lean} ($684$~LOC), and \cpath{opg-rendezvous-on-a-line.R1.H1.R1.H1.lean} ($87$~LOC). All three files compile with \code{leanprover/lean4:v4.33.1} under \code{-DautoImplicit=false -DrelaxedAutoImplicit=false} with zero errors, zero warnings, zero \code{sorry}, zero \code{native\_decide}, and \code{\#print axioms} strictly \code{[propext, Classical.choice, Quot.sound]}.
+\end{remark}
 
 \section{Upper Bound via Negative-Drift Distance-Preserving Renewal}
 \label{sec:upper}
@@ -94,18 +238,18 @@ A \emph{discrete step path} (or \emph{word}) of length $M$ is a vector $w = (w_1
 
 \begin{lemma}[Parity and Integer First-Hitting Invariant]
 \label{lem:parity}
-Let $x, y : [0, M] \to \mathbb{R}$ be piecewise-linear unit-speed step paths with $x(0) = y(0) = 0$, and fix orientations $a, b \in \{+1, -1\}$. Define $g(t) = a x(t) - b y(t)$. Then:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+Let $x, y : [0, M] \to \R$ be piecewise-linear unit-speed step paths with $x(0) = y(0) = 0$, and fix orientations $a, b \in \{+1, -1\}$. Define $g(t) = a x(t) - b y(t)$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item For every integer $t \in \{0, 1, \dots, M\}$, $g(t)$ is an even integer and $g(t) - g(t-1) \in \{-2, 0, +2\}$ for $t \ge 1$.
-  \item Let $T = \inf\{s \in [0, M] : g(s) = 2\} \in [0, M] \cup \{+\infty\}$ (with $\inf\emptyset = +\infty$). If $T \le M$, then $T \in \{1, \dots, M\}$ is a positive integer; and for every integer $m \in \{0, 1, \dots, M\}$, $T > m$ holds if and only if $g(k) < 2$ for all $k \in \{1, \dots, m\}$.
+  \item Let $T = \inf\{s \in [0, M] : g(s) = 2\} \in [0, M] \cup \{\infty\}$. If $T \le M$, then $T \in \{1, \dots, M\}$ is a positive integer; and for every integer $m \in \{0, 1, \dots, M\}$, $T > m$ holds if and only if $g(k) < 2$ for all $k \in \{1, \dots, m\}$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-At $t = 0$, $g(0) = 0$ is even. On each unit interval $[t-1, t]$, $x(t) - x(t-1) \in \{\pm 1\}$ and $y(t) - y(t-1) \in \{\pm 1\}$, so $g(t) - g(t-1) = a\bigl(x(t) - x(t-1)\bigr) - b\bigl(y(t) - y(t-1)\bigr) \in \{-2, 0, +2\}$ and $g$ is affine on $[t-1, t]$. By induction, $g(t)$ is even for every integer $t$. If $g(k) < 2$ for all integers $k \le t-1$, then by parity $g(t-1) \le 0$. Because the affine slope on $[t-1, t]$ is at most $+2$, we have $g(s) \le g(t-1) + 2(s - (t-1)) < 2$ for every $s \in [t-1, t)$, and $g(t) \le 2$ with equality if and only if $g(t-1) = 0$ and $g(t) = 2$. Hence $g$ cannot reach $2$ at a non-integer time, and for every $m \in \{0, 1, \dots, M\}$, $T > m$ holds if and only if $g(k) < 2$ for all $k \in \{1, \dots, m\}$.
+At $t = 0$, $g(0) = 0$ is even. On each unit interval $[t-1, t]$, $x(t) - x(t-1) \in \{\pm 1\}$ and $y(t) - y(t-1) \in \{\pm 1\}$, so $g(t) - g(t-1) \in \{-2, 0, +2\}$ and $g$ is affine on $[t-1, t]$. By induction, $g(t)$ is even for every integer $t$. If $g(k) < 2$ for all integers $k \le t-1$, then by parity $g(t-1) \le 0$. Because the affine slope on $[t-1, t]$ is at most $+2$, we have $g(s) \le g(t-1) + 2(s - (t-1)) < 2$ for every $s \in [t-1, t)$, and $g(t) \le 2$ with equality if and only if $g(t-1) = 0$ and $g(t) = 2$. Hence $g$ cannot reach $2$ at a non-integer time, and $T > m$ holds if and only if $g(k) < 2$ for all $k \in \{1, \dots, m\}$.
 \end{proof}
 
-Whereas the 24-step numerical upper bounds of~\cite{rowland2026policy,master2026approximating} used even-length \emph{return-home} words ($x_M = 0$) and Master~\cite{master2026approximating} constructed odd-length blocks ($n = 2m+3$) by appending a 3-step meeting rule to retraced prefixes, the following theorem gives a simple endpoint characterization: any negative-drift family with $x_1 = +1$ and fixed $x_M = -d \le -1$ automatically guarantees both zero opposite-orientation survival (by the Intermediate Value Theorem) and exact distance preservation.
+Whereas prior $24$-step numerical upper bounds~\cite{rowland2026policy,master2026approximating} used even-length return-home words ($x_M = 0$), the following theorem gives an endpoint characterization for negative-drift renewal blocks covering both odd and even horizons.
 
 \begin{theorem}[Negative-Drift Distance-Preserving Renewal]
 \label{thm:renewal}
@@ -113,31 +257,31 @@ Let $M \ge 3$ and $1 \le d \le M - 2$ be integers with $d \equiv M \pmod 2$ (so 
 \[
 \mathcal{W}_{M,-d} \;=\; \bigl\{w \in \{+1, -1\}^M : x_1(w) = +1,\; x_M(w) = -d\bigr\}.
 \]
-Consider the continuous-time $1$-Lipschitz strategy in which, independently for each block $k = 0, 1, 2, \dots$ on $[kM, (k+1)M]$, each player draws a fresh independent fair coin $\sigma_k \in \{+1, -1\}$ and an independent word $w^{(k)} \sim \mu$, and translates from their position at time $kM$ by $\sigma_k w^{(k)}$ in their local frame. Let $T_1 = \min(T, M)$, $a_M = \mathbb{E}[T_1]$, and $p_M = \mathbb{P}(T > M)$ for the first block. Then:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+Consider the continuous-time $1$-Lipschitz strategy in which, independently for each block $k = 0, 1, 2, \dots$ on $[kM, (k+1)M]$, each player draws a fresh independent fair coin $\sigma_k \in \{+1, -1\}$ and an independent word $w^{(k)} \sim \mu$, and translates from their position at time $kM$ by $\sigma_k w^{(k)}$ in their local frame. Let $T_1 = \min(T, M)$, $a_M = \E[T_1]$, and $p_M = \Prob(T > M)$ for the first block. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item Every opposite-orientation realization $(a\sigma_0^{(1)}, b\sigma_0^{(2)}) \in \{(+1,-1), (-1,+1)\}$ meets at or before time $M$ (zero opposite-orientation survival).
   \item Every surviving realization ($T > M$) has aligned effective orientations $a\sigma_0^{(1)} = b\sigma_0^{(2)}$ and ends at exact signed separation $P_2(M) - P_1(M) = +2$.
   \item Consequently $p_M \le 1/2 < 1$, and the infinite renewal strategy achieves exact expected meeting time
   \begin{equation}
   \label{eq:renewal}
-  R \;\le\; \mathbb{E}[T] \;=\; \frac{a_M}{1 - p_M}.
+  R \;\le\; \E[T] \;=\; \frac{a_M}{1 - p_M}.
   \end{equation}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Write $a_0 = a\sigma_0^{(1)}$ and $b_0 = b\sigma_0^{(2)}$ for the effective block-$0$ orientations, which are independent uniform on $\{+1, -1\}$. Let $P_1(t) = a_0 x(t)$ and $P_2(t) = 2 + b_0 y(t)$ for $t \in [0, M]$, where $x, y$ are drawn from $\mu$ on $\mathcal{W}_{M,-d}$.
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
-  \item If $(a_0, b_0) = (+1, -1)$, then since $x_1 = y_1 = +1$, $P_1(1) = 1 = 2 - 1 = P_2(1)$, so $T = 1 \le M$.
-  \item If $(a_0, b_0) = (-1, +1)$, then since $x_M = y_M = -d$, we have $P_2(M) - P_1(M) = 2 + (+1)(-d) - (-1)(-d) = 2 - 2d \le 0$. Since $P_2(0) - P_1(0) = 2 > 0$ and $P_2 - P_1$ is continuous, the Intermediate Value Theorem yields $T \le M$ (and by Lemma~\ref{lem:parity}, $T$ is an integer in $\{1, \dots, M\}$).
+Write $a_0 = a\sigma_0^{(1)}$ and $b_0 = b\sigma_0^{(2)}$ for the effective block-$0$ orientations, which are independent uniform on $\{+1, -1\}$. Let $P_1(t) = a_0 x(t)$ and $P_2(t) = 2 + b_0 y(t)$ for $t \in [0, M]$, where $x, y \sim \mu$ on $\mathcal{W}_{M,-d}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item If $(a_0, b_0) = (+1, -1)$, then $x_1 = y_1 = +1$ gives $P_1(1) = 1 = 2 - 1 = P_2(1)$, so $T = 1 \le M$.
+  \item If $(a_0, b_0) = (-1, +1)$, then $x_M = y_M = -d$ gives $P_2(M) - P_1(M) = 2 + (+1)(-d) - (-1)(-d) = 2 - 2d \le 0$. Since $P_2(0) - P_1(0) = 2 > 0$ and $P_2 - P_1$ is continuous, the Intermediate Value Theorem yields $T \le M$ (and by Lemma~\ref{lem:parity}, $T \in \{1, \dots, M\}$).
   \item If $a_0 = b_0 \in \{+1, -1\}$ and $T > M$, then $P_2(M) - P_1(M) = 2 + a_0(-d) - a_0(-d) = +2$.
 \end{itemize}
-This proves (1) and (2), and immediately gives $p_M \le 1/2$. Because the fresh fair coins $(\sigma_k^{(1)}, \sigma_k^{(2)})$ and words $(w^{(k,1)}, w^{(k,2)})$ for $k \ge 1$ are independent of $(a, b)$ and block $0$, the effective orientations $(a\sigma_k^{(1)}, b\sigma_k^{(2)})$ for $k \ge 1$ are i.i.d.\ uniform on $\{+1, -1\}^2$ independent of block $0$. Conditioned on $\{T > M\}$, the shifted relative process $(P_1(M+s) - P_1(M),\, P_2(M+s) - P_1(M))_{s \ge 0}$ therefore has the exact same law as $(P_1(s), P_2(s))_{s \ge 0}$. Inductively, $\mathbb{P}(T > kM) = p_M^k \le 2^{-k}$, so $\mathbb{E}[T] < \infty$ and $\mathbb{E}[T] = \sum_{k=0}^\infty p_M^k a_M = a_M / (1 - p_M)$. Since the strategy is a valid Borel probability law on $\mathcal{R}$, $R \le \mathbb{E}[T]$ holds unconditionally in continuous time.
+This proves~(1) and~(2), and immediately gives $p_M \le 1/2$. Because the fresh fair coins $(\sigma_k^{(1)}, \sigma_k^{(2)})$ and words $(w^{(k,1)}, w^{(k,2)})$ for $k \ge 1$ are independent of $(a, b)$ and block $0$, conditioned on $\{T > M\}$ the shifted relative process $(P_1(M+s) - P_1(M),\, P_2(M+s) - P_1(M))_{s \ge 0}$ has the exact same law as $(P_1(s), P_2(s))_{s \ge 0}$. Inductively, $\Prob(T > kM) = p_M^k \le 2^{-k}$, so $\E[T] = \sum_{k=0}^\infty p_M^k a_M = a_M / (1 - p_M)$. Since the strategy is a valid Borel probability law on $\mathcal{R}$, $R \le \E[T]$ holds unconditionally in continuous time.
 \end{proof}
 
-\begin{corollary}[Exact 29-Step Rational Upper Bound]
+\begin{corollary}[Exact $29$-Step Rational Upper Bound]
 \label{cor:upper}
-The policy \mbox{\cpath{policy_R29_int.tsv}}, supported on $N = 3{,}600$ distinct words in $\mathcal{W}_{29,-1}$ with positive integer weights $W_i \in [11{,}001,\, 83{,}320]$ summing to $W_{\mathrm{sum}} = 99{,}999{,}997$ (maximum position excursion in $[-10, 8]$), has exact block parameters
+The policy \cpath{policy_R29_int.tsv}, supported on $N = 3{,}600$ distinct words in $\mathcal{W}_{29,-1}$ with positive integer weights $W_i \in [11{,}001,\, 83{,}320]$ summing to $W_{\mathrm{sum}} = 99{,}999{,}997$ (maximum position excursion in $[-10, 8]$), has exact block parameters
 \begin{align*}
 a_{29} &\;=\; \frac{42\,510\,684\,588\,825\,889}{9\,999\,999\,400\,000\,009} \;=\; 4.251068713946707\ldots,\\
 p_{29} &\;=\; \frac{1\,913\,558\,928\,783}{9\,999\,999\,400\,000\,009} \;=\; 0.000191355904359\ldots,
@@ -150,197 +294,336 @@ R \;\le\; \frac{a_{29}}{1 - p_{29}} \;=\; \frac{42\,510\,684\,588\,825\,889}{9\,
 \end{corollary}
 
 \begin{proof}
-By Lemma~\ref{lem:parity}, the first hitting time $T_1 = \min(T, 29)$ takes integer values in $\{1, \dots, 29\}$, so $a_{29} = \sum_{t=0}^{28} \mathbb{P}(T > t) = \frac{1}{S_0} \sum_{t=0}^{28} S_t$ and $p_{29} = S_{29}/S_0$, where $S_0 = 4 W_{\mathrm{sum}}^2 = 39{,}999{,}997{,}600{,}000{,}036$ and $S_t$ is the exact integer pair-weight mass surviving integer time $t$. The standalone script \cpath{verify.py} parses every word in \cpath{policy_R29_int.tsv}, verifies $x_1 = +1$, $x_{29} = -1$, uniqueness, and $W_i > 0$, accumulates $S_0, \dots, S_{29}$ in exact arbitrary-precision Python integer arithmetic (confirming $\text{opp\_surv}_{29} = 0$, $\sum_{t=0}^{28} S_t = 170{,}042{,}738{,}355{,}303{,}556$, and $S_{29} = 7{,}654{,}235{,}715{,}132$), and evaluates the reduced \code{fractions.Fraction} $R_{\mathrm{upper}} = \bigl(\sum_{t=0}^{28} S_t\bigr) / (S_0 - S_{29})$ in $\approx 1.7$\,s. Applying Theorem~\ref{thm:renewal} yields~\eqref{eq:upper_exact}.
+By Lemma~\ref{lem:parity}, $T_1 = \min(T, 29)$ takes integer values in $\{1, \dots, 29\}$, so $a_{29} = \frac{1}{S_0}\sum_{t=0}^{28} S_t$ and $p_{29} = S_{29}/S_0$, where $S_0 = 4 W_{\mathrm{sum}}^2 = 39{,}999{,}997{,}600{,}000{,}036$ and $S_t$ is the exact integer pair-weight mass surviving integer time $t$. The standalone verifier \cpath{verify.py} validates every word in \cpath{policy_R29_int.tsv} ($x_1 = +1$, $x_{29} = -1$, uniqueness, $W_i > 0$), accumulates $S_0, \dots, S_{29}$ in exact arbitrary-precision Python integer arithmetic ($\text{opp\_surv}_{29} = 0$, $\sum_{t=0}^{28} S_t = 170{,}042{,}738{,}355{,}303{,}556$, $S_{29} = 7{,}654{,}235{,}715{,}132$), and evaluates the reduced fraction $R_{\mathrm{upper}} = (\sum_{t=0}^{28} S_t)/(S_0 - S_{29})$. Applying Theorem~\ref{thm:renewal} yields~\eqref{eq:upper_exact}.
 \end{proof}
 
 \begin{remark}[Discovery Heuristic vs.\ Verification Trust Base]
-The support and integer weights of \cpath{policy_R29_int.tsv} were discovered via an active-set Spectral Projected Gradient solver~\cite{birgin2000nonmonotone} coupled with batch column generation over $\mathcal{W}_{29,-1}$, then rounded to integer weights summing to $\approx 10^8$. None of the optimization code enters the proof trust base: Corollary~\ref{cor:upper} depends solely on Theorem~\ref{thm:renewal} and exact integer evaluation of the final table by \cpath{verify.py}.
+The support and weights of \cpath{policy_R29_int.tsv} were discovered via an active-set Spectral Projected Gradient solver~\cite{birgin2000nonmonotone} with batch column generation over $\mathcal{W}_{29,-1}$, then rounded to integer weights. None of the optimization code enters the proof trust base: Corollary~\ref{cor:upper} relies solely on Theorem~\ref{thm:renewal} and exact integer evaluation in \cpath{verify.py}.
 \end{remark}
 
-\section{Lower Bound via Low-Rank Integer Sum-of-Squares}
+\section{Uniform and Adaptive Prefix-Tree Exact Integer SOS Bounds}
 \label{sec:lower}
 
-To prove a rigorous lower bound on $R$, we reduce~\eqref{eq:Rdef} to a finite standard quadratic optimization problem (StQP)~\cite{bomze2002solving} over the $(2^{M-1}-1)$-simplex and certify its minimum via a low-rank exact integer Sum-of-Squares (SOS) decomposition.
+By Theorem~\ref{thm:grid_reduction} and Corollary~\ref{cor:sign_and_RU}(1), any valid lower-bound matrix $B_{\mathcal{L}}$ over a complete $+1$-rooted prefix-free binary tree $\mathcal{L}$ reduces~\eqref{eq:Rdef} to a finite standard quadratic optimization problem (StQP)~\cite{bomze2002solving} over $\Delta^{N-1}$ ($N = |\mathcal{L}|$). We first recall the basic residual-distance matrix and low-rank exact integer Sum-of-Squares (SOS) certification mechanism that established our Version~1 milestones.
 
-\begin{lemma}[Exact Residual-Distance Matrix $B_M$]
+\begin{lemma}[Residual-Distance Matrix on Complete Prefix-Free Trees]
 \label{lem:BM}
-Fix an integer horizon $M \ge 1$ and let $N = 2^{M-1}$. Index the $N$ normalized $M$-step prefixes $w^{(i)} \in \{+1\} \times \{+1, -1\}^{M-1}$ by $i \in \{0, \dots, N-1\}$ with trajectory $x^{(i)}_0 = 0, x^{(i)}_1, \dots, x^{(i)}_M$. For each pair $(i, j)$ and orientations $(a, b) \in \{+1, -1\}^2$, let
-\[
-\tau_M(i, j; a, b) \;=\;
-\begin{cases}
-t, & \text{if } t = \min\{k \in \{1, \dots, M\} : a x^{(i)}_k - b x^{(j)}_k \ge 2\} \text{ exists},\\[3pt]
-M + \dfrac{2 + b x^{(j)}_M - a x^{(i)}_M}{2}, & \text{otherwise},
-\end{cases}
-\]
-and set $\widetilde{B}_M(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_M(i, j; a, b) \in \mathbb{Z}_{>0}$ and $B_M(i, j) = \frac{1}{4} \widetilde{B}_M(i, j)$ (so $\widetilde{B}_M = 4 B_M$). Then:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item Every discrete step strategy $\mu$ on $\{+1, -1\}^{\mathbb{N}}$ induces a normalized $M$-step prefix distribution $p \in \Delta^{N-1} = \{p \in \mathbb{R}_{\ge 0}^N : \sum_{i=0}^{N-1} p_i = 1\}$ satisfying $\mathbb{E}_\mu[T] \ge p^\top B_M p$.
-  \item Consequently, invoking the continuous-to-step reduction of Han, Du, Vera, and Zuluaga~\cite[Theorem~1]{han2008improved},
-  \begin{equation}
-  \label{eq:stqp}
-  R \;\ge\; \min_{p \in \Delta^{N-1}} p^\top B_M p.
-  \end{equation}
-  \item (Monotonic lifting.) For any extensions $w^{(i)} b_1, w^{(j)} b_2 \in \{+1\} \times \{+1,-1\}^M$ ($b_1, b_2 \in \{\pm 1\}$), $B_{M+1}(w^{(i)} b_1, w^{(j)} b_2) \ge B_M(w^{(i)}, w^{(j)})$ entrywise.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-By symmetry of the uniform orientations $(a, b) \in \{\pm 1\}^2$, flipping any path $w \mapsto -w$ preserves $\frac{1}{4}\sum_{a,b} T(w, u; a, b)$, so we may assume every path starts with $+1$. Let $(w, u)$ be infinite normalized discrete step paths with $M$-step prefixes $(w^{(i)}, w^{(j)})$, and fix $(a, b)$. By Lemma~\ref{lem:parity}, if they meet on $[0, M]$, their exact first hitting time is the smallest integer $t \in \{1, \dots, M\}$ with $a x^{(i)}_t - b x^{(j)}_t = 2$ (equivalently $\ge 2$). Otherwise, $g(k) = a x^{(i)}_k - b x^{(j)}_k \le 0$ for all $k \le M$, so at time $M$ their separation $d = 2 - g(M) = 2 + b x^{(j)}_M - a x^{(i)}_M$ is an even integer $\ge 2$. Since both continuations are $1$-Lipschitz, their separation decreases at rate at most $2$, forcing $T(w, u; a, b) \ge M + d/2 = \tau_M(i, j; a, b) \in \mathbb{Z}_{>0}$. Averaging over $(a, b)$ and taking expectations over $(w, u) \sim \mu \otimes \mu$ yields (1), and~\cite[Theorem~1]{han2008improved} yields (2). For (3), if $(i, j; a, b)$ meets at $t \le M$ then $\tau_{M+1} = \tau_M = t$; if it survives step $M$ at separation $d \ge 2$, then at step $M+1$ its separation is $d' = d + \delta$ with $\delta \in \{-2, 0, +2\}$ (if $d' = 0$ then it meets at $M+1 = M + d/2$, and if $d' \ge 2$ then $(M+1) + d'/2 = M + d/2 + (1 + \delta/2) \ge M + d/2$).
-\end{proof}
-
-Minimizing $p^\top B_M p$ over $\Delta^{N-1}$ is an NP-hard standard quadratic program whose copositive relaxation~\cite{bomze2002solving} admits a single-line elementary dual lower bound via any positive semidefinite matrix $S \succeq 0$. Factoring $S = \frac{1}{D^2} U^\top U$ with $U \in \mathbb{Z}^{r \times N}$ eliminates all semidefinite cone verification and enables bit-exact certification.
-
-\begin{theorem}[Exact Integer SOS Certificate and Bit-Exact Gram Guarantee]
-\label{thm:sos}
-Let $M \ge 1$, $N = 2^{M-1}$, $r \ge 1$, $D \in \mathbb{Z}_{>0}$, and let $U \in \mathbb{Z}^{r \times N}$ be any integer matrix. Then:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item (Algebraic SOS lower bound.) For every probability vector $p \in \Delta^{N-1}$,
-  \begin{equation}
-  \label{eq:sos_id}
-  p^\top B_M p \;=\; \left\|\frac{1}{D} U p\right\|_2^2 + p^\top\!\left(B_M - \frac{1}{D^2} U^\top U\right)\!p \;\ge\; \frac{1}{4 D^2} \min_{0 \le i, j < N}\!\Bigl(D^2 \widetilde{B}_M(i, j) - 4 (U^\top U)_{i,j}\Bigr).
-  \end{equation}
-  \item (Bit-exact binary64 Gram evaluation.) If $\max_{0 \le i < N} \|U_i\|_2^2 < 2^{52}$ (where $U_i$ denotes the $i$-th column of $U$), then for every pair $(i, j)$ and every subset $S \subseteq \{1, \dots, r\}$,
-  \[
-  \left|\sum_{k \in S} U_{k,i} U_{k,j}\right| \;\le\; \sum_{k=1}^r |U_{k,i} U_{k,j}| \;\le\; \|U_i\|_2 \|U_j\|_2 \;<\; 2^{52} \;<\; 2^{53}.
-  \]
-  Consequently, every product $U_{k,i} U_{k,j}$ and every intermediate partial sum in any classical inner-product summation order (including standard non-Strassen IEEE-754 binary64 BLAS \code{dgemm}) is an exact integer in $(-2^{53}, 2^{53})$ computed with zero ULP rounding error.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-For (1), expanding $\|(1/D) U p\|_2^2 = \frac{1}{D^2} p^\top U^\top U p \ge 0$ gives the identity in~\eqref{eq:sos_id}. Writing $C = B_M - \frac{1}{D^2} U^\top U$, nonnegativity $p_i \ge 0$ and $\sum_i p_i = 1$ give $p^\top C p = \sum_{i,j} p_i p_j C_{i,j} \ge (\min_{i,j} C_{i,j}) \sum_{i,j} p_i p_j = \min_{i,j} C_{i,j} = \frac{1}{4 D^2}\min_{i,j}(D^2 \widetilde{B}_M(i,j) - 4 (U^\top U)_{i,j})$. For (2), the triangle inequality and Cauchy--Schwarz give $\sum_{k=1}^r |U_{k,i} U_{k,j}| \le \|U_i\|_2 \|U_j\|_2 \le \max_\ell \|U_\ell\|_2^2 < 2^{52}$. Because IEEE-754 binary64 represents every integer in $[-2^{53}, 2^{53}]$ exactly, every individual product and every partial sum in any parenthesization or fused multiply-add schedule is exact with zero rounding error.
-\end{proof}
-
-\begin{corollary}[Exact 15-Step Rational SOS Lower Bound]
-\label{cor:lower}
-The explicit integer matrix $U \in \mathbb{Z}^{192 \times 16384}$ stored in \cpath{cert_U_B15_int32.npy} has scale $D = 2^{17} = 131{,}072$, entries in $[-311{,}222,\allowbreak\, 216{,}913]$, and $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{37} \ll 2^{52}$. It achieves minimum integer slack
-\[
-m_{\mathrm{int}} \;=\; \min_{0 \le i, j < 16384}\!\Bigl(D^2 \widetilde{B}_{15}(i, j) - 4 (U^\top U)_{i,j}\Bigr) \;=\; 290\,774\,575\,304,
-\]
-attained at $(i^*, j^*) = (1933, 1934)$ (prefixes \code{+---++++---++-+} and \code{+---++++---+++-}, where $\widetilde{B}_{15}(i^*, j^*) = 34$ and $(U^\top U)_{i^*, j^*} = 73{,}335{,}244{,}238$). By Lemma~\ref{lem:BM} and Theorem~\ref{thm:sos},
-\begin{equation}
-\label{eq:lower_exact}
-R \;\ge\; \frac{290\,774\,575\,304}{4 \cdot (2^{17})^2} \;=\; \frac{36\,346\,821\,913}{8\,589\,934\,592} \;=\; 4.231326970388181\ldots
-\end{equation}
-\end{corollary}
-
-\begin{proof}
-The standalone script \cpath{verify.py} loads \cpath{cert_U_B15_int32.npy}, asserts \code{dtype == int32} and shape $(192, 16384)$, checks $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{52}$ in exact \code{int64} arithmetic, and evaluates $D^2 \widetilde{B}_{15}(i, j) - 4 (U^\top U)_{i,j}$ blockwise over all $16{,}384^2 = 268{,}435{,}456$ pairs (where $|D^2 \widetilde{B}_{15}| \le 124 \cdot 2^{34} < 2.2 \times 10^{12} \ll 2^{63}$ avoids \code{int64} overflow by six orders of magnitude). In addition to the Cauchy--Schwarz guarantee of Theorem~\ref{thm:sos}(2), \cpath{verify.py} independently recomputes the slack at a global minimizer $(1933, 1934)$ (tied by symmetry with $(1934, 1933)$) and $200$ deterministic sample pairs in pure arbitrary-precision Python \code{int} arithmetic (runtime $\approx 8.8$\,s). Reducing $290{,}774{,}575{,}304 / 2^{36}$ by $\gcd = 8$ gives $36{,}346{,}821{,}913 / 2^{33} = 36{,}346{,}821{,}913 / 8{,}589{,}934{,}592$.
-\end{proof}
-
-\begin{remark}[How $U$ Was Found]
-To bypass $O(N^3)$ dense interior-point SDPs, we parameterized $S = V^\top V$ ($V \in \mathbb{R}^{r \times N}$) in Burer--Monteiro low-rank form~\cite{burer2003nonlinear} and maximized a smooth log-sum-exp approximation of $\min_{i,j}(B_M - V^\top V)_{i,j}$ via chunked analytical-gradient homotopy from $M = 10$ up to $M = 15$ using the monotonic column-duplication warm-start of Lemma~\ref{lem:BM}(3), then quantized $U = \operatorname{round}(D V)$ at $D = 2^{17}$. As with the upper bound, the optimization procedure is completely untrusted; only the verified integer matrix $U$ enters Corollary~\ref{cor:lower}.
-\end{remark}
-
-\subsection{Breaking the Uniform \texorpdfstring{$2^{M-1}$}{2\textasciicircum(M-1)} Wall: Adaptive Non-Uniform Prefix-Tree SOS}
-\label{sec:adaptive}
-
-Diagnostic inspection of the uniform $M = 15$ certificate reveals extreme dual sparsity: only $1{,}996$ of the $16{,}384$ leaves ($12.18\%$) have minimum slack $\min_j (B_{15} - \frac{1}{D^2} U^\top U)_{i,j} < 4.250$, while the vast majority of prefixes are already bounded far above $4.25$. Instead of doubling every leaf uniformly to reach horizon $M = 20$ ($2^{19} = 524{,}288$ leaves), we generalize Lemma~\ref{lem:BM} and Theorem~\ref{thm:sos} to arbitrary complete prefix-free binary trees.
-
-\begin{theorem}[Adaptive Non-Uniform Prefix-Tree Residual Matrix and SOS Bound]
-\label{thm:adaptive_tree}
-Let $\mathcal{L} = \{w^{(0)}, \dots, w^{(N-1)}\}$ be a finite set of normalized discrete step prefixes $w^{(i)} \in \{+1\} \times \{+1, -1\}^{d_i - 1}$ ($d_i \ge 1$) forming the leaves of a \emph{complete prefix-free binary tree} rooted at $+1$ (so every infinite normalized path $w \in \{+1\} \times \{+1, -1\}^{\mathbb{N}}$ has a unique prefix $w^{(i)} \in \mathcal{L}$, equivalently $\mathcal{L}$ is prefix-free and $\sum_{i=0}^{N-1} 2^{d_{\max} - d_i} = 2^{d_{\max} - 1}$ where $d_{\max} = \max_i d_i$). For each leaf pair $(i, j)$, set $m_{i,j} = \min(d_i, d_j)$ and define
+Let $\mathcal{L} = \{w^{(0)},\allowbreak \dots, w^{(N-1)}\}$ be the leaves of a complete prefix-free binary tree rooted at $+1$, where each leaf $w^{(i)} \in \{+1\} \times \{+1, -1\}^{d_i - 1}$ has depth $d_i \ge 1$ and trajectory $x^{(i)}_0 = 0, x^{(i)}_1, \dots, x^{(i)}_{d_i}$. For each pair $(i, j)$, set $m_{i,j} = \min(d_i, d_j)$ and, for $(a, b) \in \{\pm 1\}^2$,
 \[
 \tau_{\mathcal{L}}(i, j; a, b) \;=\;
 \begin{cases}
 t, & \text{if } t = \min\{k \in \{1, \dots, m_{i,j}\} : a x^{(i)}_k - b x^{(j)}_k \ge 2\},\\[3pt]
-m_{i,j} + \dfrac{2 + b x^{(j)}_{m_{i,j}} - a x^{(i)}_{m_{i,j}}}{2}, & \text{if no such } t \le m_{i,j} \text{ exists},
+m_{i,j} + \dfrac{2 + b x^{(j)}_{m_{i,j}} - a x^{(i)}_{m_{i,j}}}{2}, & \text{if no such } t \le m_{i,j} \text{ exists}.
 \end{cases}
 \]
-$\widetilde{B}_{\mathcal{L}}(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_{\mathcal{L}}(i, j; a, b) \in \mathbb{Z}_{>0}$, and $B_{\mathcal{L}}(i, j) = \frac{1}{4} \widetilde{B}_{\mathcal{L}}(i, j)$ (so $\widetilde{B}_{\mathcal{L}} = 4 B_{\mathcal{L}}$). Then for any $r \ge 1$, $D \in \mathbb{Z}_{>0}$, and $U \in \mathbb{Z}^{r \times N}$,
-\begin{equation}
-\label{eq:adaptive_sos}
-R \;\ge\; \min_{p \in \Delta^{N-1}} p^\top B_{\mathcal{L}} p \;\ge\; \frac{1}{4 D^2} \min_{0 \le i, j < N}\!\Bigl(D^2 \widetilde{B}_{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}\Bigr),
-\end{equation}
-and Theorem~\ref{thm:sos}(2) guarantees bit-exact IEEE-754 binary64 Gram evaluation whenever $\max_i \|U_i\|_2^2 < 2^{52}$.
+Define $\widetilde{B}_{\mathcal{L}}(i, j) = \sum_{(a,b) \in \{\pm 1\}^2} \tau_{\mathcal{L}}(i, j; a, b) \in \Z_{>0}$ and $B_{\mathcal{L}}(i, j) = \frac{1}{4}\widetilde{B}_{\mathcal{L}}(i, j)$. Then $R \ge \min_{p \in \Delta^{N-1}} p^\top B_{\mathcal{L}} p$. In the uniform case $d_i \equiv M$ ($N = 2^{M-1}$), write $B_M = B_{\mathcal{L}}$; refining any leaf monotonically preserves or increases entries ($B_{M+1}(w^{(i)} b_1, w^{(j)} b_2) \ge B_M(w^{(i)}, w^{(j)})$).
+\end{lemma}
+
+\begin{proof}
+For any infinite normalized discrete paths $(w, u)$ in cylinders $(i, j)$ and any $(a, b) \in \{\pm 1\}^2$, both paths are determined on $[0, m_{i,j}]$. By Lemma~\ref{lem:parity}, if they meet on $[0, m_{i,j}]$ then $T(w, u; a, b) = \tau_{\mathcal{L}}(i, j; a, b)$; otherwise $g(k) = a x^{(i)}_k - b x^{(j)}_k \le 0$ for all $k \le m_{i,j}$, so their separation at time $m_{i,j}$ is the even integer $d = 2 - g(m_{i,j}) \ge 2$. Since both continuations are $1$-Lipschitz, separation decreases at rate at most $2$, forcing $T(w, u; a, b) \ge m_{i,j} + d/2 = \tau_{\mathcal{L}}(i, j; a, b) \in \Z_{>0}$. Averaging over $(a, b)$ and applying Theorem~\ref{thm:grid_reduction}(4) with Corollary~\ref{cor:sign_and_RU}(1) gives $R \ge \min_{p \in \Delta^{N-1}} p^\top B_{\mathcal{L}} p$. Monotonicity under single-step extension follows because a surviving separation $d \ge 2$ changes to $d' = d + \delta$ with $\delta \in \{-2, 0, +2\}$, yielding hitting time $m + 1 = m + d/2$ if $d' = 0$ and $(m+1) + d'/2 = m + d/2 + (1 + \delta/2) \ge m + d/2$ if $d' \ge 2$.
+\end{proof}
+
+Factoring a dual positive semidefinite certificate $S \succeq 0$ as $S = D_q^{-2} U^\top U$ with integer matrix $U \in \Z^{r \times N}$ eliminates semidefinite-cone verification completely and permits bit-exact Gram evaluation in IEEE-754 binary64 arithmetic.
+
+\begin{theorem}[Exact Integer SOS Certificate and Bit-Exact Gram Guarantee]
+\label{thm:sos}
+Let $B \in \Q^{N \times N}$ be any symmetric matrix with common denominator $Q_B \in \Z_{>0}$ (so $\widetilde{B} = Q_B B \in \Z^{N \times N}$), let $r \ge 1$, $D_q \in \Z_{>0}$, and let $U \in \Z^{r \times N}$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Algebraic SOS lower bound:} For every $p \in \Delta^{N-1}$,
+  \begin{equation}
+  \label{eq:sos_id}
+  p^\top B p \;=\; \left\|\frac{1}{D_q} U p\right\|_2^2 + p^\top\!\left(B - \frac{1}{D_q^2} U^\top U\right)\!p \;\ge\; \frac{1}{Q_B D_q^2} \min_{0 \le i, j < N}\!\Bigl(D_q^2 \widetilde{B}(i, j) - Q_B (U^\top U)_{i,j}\Bigr).
+  \end{equation}
+  \item \textbf{Bit-exact binary64 Gram evaluation:} If $\max_{0 \le i < N} \|U_i\|_2^2 < 2^{52}$ (where $U_i$ is the $i$-th column of $U$), then for every $(i, j)$ and every subset $J \subseteq \{1, \dots, r\}$,
+  \[
+  \left|\sum_{k \in J} U_{k,i} U_{k,j}\right| \;\le\; \sum_{k=1}^r |U_{k,i} U_{k,j}| \;\le\; \|U_i\|_2 \|U_j\|_2 \;<\; 2^{52} \;<\; 2^{53}.
+  \]
+  Hence every product and intermediate partial sum in any classical non-Strassen IEEE-754 binary64 inner-product summation order (such as standard BLAS \code{dgemm}) is an exact integer in $(-2^{53}, 2^{53})$ computed with zero ULP rounding error.
+\end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Because $\mathcal{L}$ partitions $\{+1\} \times \{+1, -1\}^{\mathbb{N}}$ into disjoint cylinder sets, every normalized discrete step strategy $\mu$ induces a unique leaf probability vector $p \in \Delta^{N-1}$ via $p_i = \mu(\{w : w^{(i)} \prec w\})$. For any pair of infinite paths $(w, u)$ lying in cylinders $(i, j)$, both paths are determined on $[0, m_{i,j}]$; applying Lemma~\ref{lem:parity} and the closing-speed bound $2$ at horizon $m_{i,j}$ (exactly as in Lemma~\ref{lem:BM}) gives $T(w, u; a, b) \ge \tau_{\mathcal{L}}(i, j; a, b)$ pointwise. Taking expectations over $(a, b)$ and $(w, u) \sim \mu \otimes \mu$, invoking~\cite[Theorem~1]{han2008improved}, and applying Theorem~\ref{thm:sos} to $B_{\mathcal{L}}$ yields~\eqref{eq:adaptive_sos}.
+For~(1), $\|(1/D_q) U p\|_2^2 = D_q^{-2} p^\top U^\top U p \ge 0$, and nonnegativity $p_i \ge 0$ with $\sum_i p_i = 1$ implies $p^\top C p \ge \min_{i,j} C_{i,j}$ for $C = B - D_q^{-2} U^\top U$. For~(2), Cauchy--Schwarz gives $\sum_{k=1}^r |U_{k,i} U_{k,j}| \le \|U_i\|_2 \|U_j\|_2 \le \max_\ell \|U_\ell\|_2^2 < 2^{52}$; since binary64 represents every integer in $[-2^{53}, 2^{53}]$ exactly, no intermediate rounding occurs.
 \end{proof}
 
-\begin{corollary}[Exact Adaptive Depth $9\text{--}20$ Rational SOS Lower Bound]
-\label{cor:adaptive}
-The explicit certificate stored in \cpath{cert_adaptive_T20_int32.npz} consists of a complete prefix-free binary tree $\mathcal{L}$ with $N = 20{,}956$ leaves spanning depths $9$ through $20$ (depth counts 7, 168, 60, 101, 210, 396, 5{,}471, 613, 2{,}729, 2{,}788, 2{,}843, and 5{,}570 for $d = 9, \dots, 20$; $25.02\times$ smaller than uniform $M = 20$) together with an integer matrix $U \in \mathbb{Z}^{192 \times 20956}$ at scale $D = 2^{17} = 131{,}072$, entries in $[-295{,}222,\allowbreak\, 216{,}918]$, and $\max_i \|U_i\|_2^2 = 121{,}226{,}276{,}485 < 2^{37} \ll 2^{52}$. It achieves minimum integer slack
+Applying Burer--Monteiro low-rank homotopy~\cite{burer2003nonlinear} and quantization $U = \operatorname{round}(D_q V)$ at $D_q = 2^{17}$ yields our two baseline exact certificates (summarized in Table~\ref{tab:certs}):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Uniform $M = 15$ (\cpath{cert_U_B15_int32.npy}, \cpath{verify.py}):} $N = 16{,}384$, $r = 192$, $\max_i \|U_i\|_2^2 = 108{,}818{,}265{,}085 < 2^{52}$, minimum slack $290{,}774{,}575{,}304$ at $(1933, 1934)$, certifying $R \ge 36{,}346{,}821{,}913 / 8{,}589{,}934{,}592 = 4.231326970388\ldots$
+  \item \textbf{Adaptive depth $9\text{--}20$ (\cpath{cert_adaptive_T20_int32.npz}, \cpath{verify_adaptive.py}):} $N = 20{,}956$ leaves ($25.02\times$ smaller than uniform $2^{19}$), $r = 192$, $\max_i \|U_i\|_2^2 = 121{,}226{,}276{,}485 < 2^{52}$, minimum slack $291{,}122{,}969{,}088$ at $(2880, 4061)$, certifying $R \ge 568{,}599{,}549 / 134{,}217{,}728 = 4.236396767199\ldots$
+\end{itemize}
+
+\section{Flagship Exact Bound: Non-Circular \texorpdfstring{$R_U$}{RU} Bootstrap, Joint \texorpdfstring{$2$}{2}-Lipschitz Continuation, and Overlapping SOS}
+\label{sec:v2}
+
+To narrow the lower bound from $4.236397$ to $4.248908814$ (within $0.001091$ of $17/4 = 4.25$), three structural weaknesses of the raw residual matrix $B_{\mathcal{L}}$ must be overcome: (i)~the naive $d/2$ residual ignores that surviving orientations constrain each other's future trajectories jointly; (ii)~when two players follow identical prefixes up to depth $|z|$, their aligned-orientation continuation is a fresh instance of the \emph{directed-line} problem $R_U$, worth $|z| + R_U$ rather than $|z| + 1$; and (iii)~a pure low-rank factor $U^\top U$ struggles to represent sharp local diagonal correlations across $10^4$ leaves. We resolve all three with completely self-contained proofs.
+
+\subsection{Stage~A: Non-Circular Directed-Line \texorpdfstring{$R_U$}{RU} Bootstrap}
+\label{sec:stageA}
+
+We first prove that $R_U$ is finite and satisfies a hierarchical self-recursion over all $2^n$ prefixes of length $n$.
+
+\begin{proposition}[Finiteness and Hierarchical Subtree $R_U$ Recursion]
+\label{prop:ru_recursion}
+The directed-line value satisfies $0 \le R_U \le 7 < \infty$. Moreover, fix horizon $n \ge 1$ and nonnegative depth weights $\alpha_d \ge 0$ for $d \in \mathcal{D} \subseteq \{1, \dots, n\}$ with $\sum_{d \in \mathcal{D}} \alpha_d = 1$. Let $B_{\mathrm{dir}}^{(n)} \in \Q^{2^n \times 2^n}$ be the horizon-$n$ residual-distance matrix over all $2^n$ words $u, v \in \{+1, -1\}^n$,
 \[
-m_{\mathrm{int}}^{\mathcal{L}} \;=\; \min_{0 \le i, j < 20956}\!\Bigl(D^2 \widetilde{B}_{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}\Bigr) \;=\; 291\,122\,969\,088,
+B_{\mathrm{dir}}^{(n)}(u, v) \;=\; \frac{1}{2}\bigl(\tau_n(u, v; +1, +1) + \tau_n(u, v; -1, -1)\bigr),
 \]
-attained at $(i^*, j^*) = (2880, 4061)$ (depth-20 leaves \code{+---+++--++++-+--+--} and \code{+---++++---++-+--+--}, where $\widetilde{B}_{\mathcal{L}}(i^*, j^*) = 23$ and $(U^\top U)_{i^*, j^*} = 26{,}003{,}505{,}536$). By Theorem~\ref{thm:adaptive_tree},
+and for $r \in \R_{\ge 0}$ define $c_\theta(u, v) = \sum_{d \in \mathcal{D}} \alpha_d \1_{\{\pref_d(u) = \pref_d(v)\}}$ and the symmetric matrix $\overline{M}(r) \in \R^{2^n \times 2^n}$ by
 \begin{equation}
-\label{eq:adaptive_exact}
-R \;\ge\; \frac{291\,122\,969\,088}{4 \cdot (2^{17})^2} \;=\; \frac{568\,599\,549}{134\,217\,728} \;=\; 4.236396767199039\ldots
+\label{eq:Mbar_def}
+\overline{M}(r)_{u, v} \;=\; \bigl(1 - c_\theta(u, v)\bigr) B_{\mathrm{dir}}^{(n)}(u, v) + \sum_{d \in \mathcal{D}} \alpha_d \1_{\{\pref_d(u) = \pref_d(v)\}} (d + r).
+\end{equation}
+Then every Borel probability law $\mu$ on $\{+1, -1\}^{\N}$, with $n$-step prefix vector $p \in \Delta^{2^n - 1}$, satisfies
+\begin{equation}
+\label{eq:ru_rec}
+\E_{\mu \otimes \mu}[T_{\mathrm{dir}}(w, w')] \;\ge\; p^\top \overline{M}(R_U) p.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For finiteness, consider the $2$-step discrete renewal strategy choosing $(+1, -1)$ or $(-1, +1)$ independently with probability $1/2$ in each block. On block~$0$, the players meet at $t = 1$ with probability $1/4$ (left plays $(+1, -1)$ and right plays $(-1, +1)$) and otherwise return to $(0, 2)$ at $t = 2$ with probability $3/4$, giving $a_2 = \frac{1}{4}(1) + \frac{3}{4}(2) = \frac{7}{4}$, $p_2 = \frac{3}{4}$, and $R_U \le a_2 / (1 - p_2) = 7 < \infty$.
+
+Now fix a single depth $d \in \mathcal{D}$ and partition $\{+1, -1\}^{\N}$ into cylinders $A_z = \{w : \pref_d(w) = z\}$ ($z \in \{\pm 1\}^d$) with probability $p_z = \mu(A_z) = \sum_{u : \pref_d(u) = z} p_u$. For any $(w, w') \in A_z \times A_z$, both paths coincide identically on $[0, d]$, so $|x_t - y_t| = 0 < 2$ for all $t \le d$: neither $(+1, +1)$ nor $(-1, -1)$ meets by time $d$, and at time $d$ the players remain at separation $2$ with aligned orientations. When $p_z > 0$, the conditional suffix law $\mu_z$ on $\{+1, -1\}^{\N}$ given $w \in A_z$ is a valid Borel probability measure and the shifted suffixes on $A_z \times A_z$ are i.i.d.\ $\sim \mu_z \otimes \mu_z$, so
+\[
+\E_{\mu \otimes \mu}\bigl[T_{\mathrm{dir}}(w, w') \1_{A_z \times A_z}\bigr] \;=\; p_z^2\bigl(d + \E_{\mu_z \otimes \mu_z}[T_{\mathrm{dir}}]\bigr) \;\ge\; p_z^2 (d + R_U) \;=\; \sum_{\substack{u, v \in \{\pm 1\}^n \\ \pref_d(u) = \pref_d(v) = z}} p_u p_v (d + R_U).
+\]
+(If $p_z = 0$, both sides vanish.) On $\{\pref_d(w) \ne \pref_d(w')\}$, the $2$-Lipschitz residual bound gives $T_{\mathrm{dir}}(w, w') \ge B_{\mathrm{dir}}^{(n)}(\pref_n(w), \pref_n(w'))$ pointwise. Summing over all $u, v$ yields a lower bound $p^\top M^{(d)}(R_U) p$ for each $d \in \mathcal{D}$; taking the convex combination with weights $\alpha_d$ gives~\eqref{eq:ru_rec}.
+\end{proof}
+
+\begin{lemma}[Word-Negation $\sigma$-Symmetry and Block-Circulant SOS]
+\label{lem:ru_sigma}
+Order $\{+1, -1\}^n = W_+ \sqcup W_-$ where $W_+ = \{+1\} \times \{\pm 1\}^{n-1}$ ($N_{\mathrm{half}} = 2^{n-1}$) and $W_- = \{-u : u \in W_+\}$. Then $\overline{M}(r)$ has symmetric block-circulant form
+\[
+\overline{M}(r) \;=\; \begin{pmatrix} B_{11}(r) & B_{12} \\ B_{12} & B_{11}(r) \end{pmatrix},
+\qquad
+B_{12}(u, v) \;=\; \frac{1 + \tau_n(u, v; -1, +1)}{2} \quad (u, v \in W_+).
+\]
+For any integer matrices $U_+, U_- \in \Z^{r \times N_{\mathrm{half}}}$ and $D_u \in \Z_{>0}$, setting $V_+ = [U_+,\; U_+]$ and $V_- = [U_-,\; -U_-]$ gives the positive semidefinite block-circulant matrix
+\[
+S \;=\; \frac{1}{D_u^2}\bigl(V_+^\top V_+ + V_-^\top V_-\bigr) \;=\; \frac{1}{D_u^2}\begin{pmatrix} G_+ + G_- & G_+ - G_- \\ G_+ - G_- & G_+ + G_- \end{pmatrix} \;\succeq\; 0 \qquad (G_\pm = U_\pm^\top U_\pm).
+\]
+Hence $\min_{p \in \Delta^{2^n - 1}} p^\top \overline{M}(r_0) p \ge \min\!\bigl(\min_{i,j} (B_{11}(r_0) - D_u^{-2}(G_+ + G_-))_{i,j},\; \min_{i,j} (B_{12} - D_u^{-2}(G_+ - G_-))_{i,j}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Simultaneous negation $(u, v) \mapsto (-u, -v)$ swaps $(+1, +1) \leftrightarrow (-1, -1)$ and preserves $\pref_d(u) = \pref_d(v)$, establishing equality of the two diagonal blocks and symmetry of the off-diagonal block. For $u \in W_+$ and $-v \in W_-$, step~$1$ satisfies $u_1 - (-v_1) = 2$ (forcing $\tau_n(u, -v; +1, +1) = 1$), $(-1)u_t - (-1)(-v_t) = -u_t - v_t$ gives $\tau_n(u, -v; -1, -1) = \tau_n(u, v; -1, +1)$, and $u_1 \ne -v_1$ forces $c_\theta(u, -v) = 0$. Expanding $V_+^\top V_+ + V_-^\top V_-$ directly yields $S \succeq 0$ and the block-minimum lower bound by Theorem~\ref{thm:sos}(1).
+\end{proof}
+
+\begin{theorem}[Non-Circular $R_U$ Fixed-Point Bootstrap]
+\label{thm:ru_bootstrap}
+Suppose that for some seed $r_0 \ge 0$, one certifies $\min_{p \in \Delta^{2^n - 1}} p^\top \overline{M}(r_0) p \ge \lambda_0$ with $\lambda_0 > r_0$. Then unconditionally $R_U \ge \lambda_0$, requiring no external prior lower bound on $R_U$.
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:Mbar_def}, $\overline{M}(R_U) - \overline{M}(r_0) = (R_U - r_0) C_\theta$, where $(C_\theta)_{u,v} = c_\theta(u, v) \in [0, 1]$ for all $u, v$. Hence $0 \le p^\top C_\theta p \le \sum_{u, v} p_u p_v = 1$ for every $p \in \Delta^{2^n - 1}$.
+
+First, suppose for contradiction that $R_U < r_0$. Then $r_0 - R_U > 0$, so for every Borel probability law $\mu$ on $\{+1, -1\}^{\N}$ with $n$-step prefix vector $p$, Proposition~\ref{prop:ru_recursion} yields
+\[
+\E_{\mu \otimes \mu}[T_{\mathrm{dir}}] \;\ge\; p^\top \overline{M}(R_U) p \;=\; p^\top \overline{M}(r_0) p - (r_0 - R_U) p^\top C_\theta p \;\ge\; \lambda_0 - (r_0 - R_U) \cdot 1 \;=\; R_U + (\lambda_0 - r_0).
+\]
+Taking the infimum over $\mu$ and applying Corollary~\ref{cor:sign_and_RU}(2) gives $R_U \ge R_U + (\lambda_0 - r_0)$. Because $0 \le R_U \le 7 < \infty$, subtracting $R_U$ yields $0 \ge \lambda_0 - r_0$, contradicting $\lambda_0 > r_0$. Therefore $R_U \ge r_0$.
+
+Second, since $R_U - r_0 \ge 0$ and $p^\top C_\theta p \ge 0$, every $\mu$ satisfies
+\[
+\E_{\mu \otimes \mu}[T_{\mathrm{dir}}] \;\ge\; p^\top \overline{M}(R_U) p \;=\; p^\top \overline{M}(r_0) p + (R_U - r_0) p^\top C_\theta p \;\ge\; \lambda_0.
+\]
+Taking the infimum over $\mu$ concludes $R_U \ge \lambda_0$.
+\end{proof}
+
+\begin{corollary}[Exact Directed-Line Lower Bound]
+\label{cor:ru_exact}
+At $n = 12$ ($N_{\mathrm{half}} = 2{,}048$) with weights $\alpha_{10} = 5/20$, $\alpha_{11} = 8/20$, $\alpha_{12} = 7/20$ and seed $r_0 = 4318/1024 = 4.216796875$, the rank-$176$ integer factors $U_+, U_- \in \Z^{176 \times 2048}$ in \cpath{cert_RU_n12_int32.npz} ($D_u = 2^{16}$, $Q_B = 40{,}960$, $\max_i \|(U_+)_i\|_2^2 = 22{,}031{,}882{,}065 < 2^{52}$, $\max_i \|(U_-)_i\|_2^2 = 30{,}444{,}837{,}468 < 2^{52}$) achieve exact integer minimum slack $m_{\mathrm{int}}^{(U)} = 742{,}608{,}374{,}906{,}880$ over $Q_B D_u^2 = 175{,}921{,}860{,}444{,}160$ ($\gcd = 81{,}920$; block argmins $(1057, 1058)$ in $B_{11}$ and $(241, 241)$ in $B_{12}$, corresponding to words \code{++----+----+}, \code{++----+---+-}, and \code{+---++++---+}), certifying
+\begin{equation}
+\label{eq:ru_exact}
+R_U \;\ge\; \lambda_0 \;=\; \frac{9\,065\,043\,639}{2\,147\,483\,648} \;=\; 4.221239890437573\ldots \;>\; \frac{4322}{1024} \;=\; 4.220703125.
 \end{equation}
 \end{corollary}
 
 \begin{proof}
-The standalone script \cpath{verify_adaptive.py} loads \cpath{cert_adaptive_T20_int32.npz}, explicitly builds the binary trie over all $20{,}956$ leaf codes to confirm prefix-freeness, $+1$ root bit, zero missing internal branches, and exact cylinder measure $\sum_i 2^{20 - d_i} = 2^{19}$, verifies $\max|U| < 2^{26}$ and $\max_i \|U_i\|_2^2 = 121{,}226{,}276{,}485 < 2^{52}$ in exact \code{int64}, evaluates $D^2 \widetilde{B}_{\mathcal{L}}(i, j) - 4 (U^\top U)_{i,j}$ over all $20{,}956^2 = 439{,}153{,}936$ pairs under Theorem~\ref{thm:sos}(2)'s Cauchy--Schwarz exactness bound, and independently cross-checks $(2880, 4061)$ and $200$ deterministic pairs in pure arbitrary-precision Python \code{int} arithmetic (runtime $\approx 70\text{--}86$\,s on CPU). Reducing $291{,}122{,}969{,}088 / 2^{36}$ by $\gcd = 512$ yields $568{,}599{,}549 / 2^{27} = 568{,}599{,}549 / 134{,}217{,}728$.
+Stage~A of \cpath{verify_d19.py} checks the column-norm-squared bounds ($< 2^{52}$), verifies exact integer Gram entries in \code{int64} via Theorem~\ref{thm:sos}(2), evaluates both blocks of Lemma~\ref{lem:ru_sigma}, confirms $\lambda_0 > r_0$, and cross-checks both argmin pairs in arbitrary-precision Python \code{int} arithmetic. Applying Theorem~\ref{thm:ru_bootstrap} yields~\eqref{eq:ru_exact}.
+\end{proof}
+
+\subsection{Stage~B(i): Unequal-Depth Joint \texorpdfstring{$2$}{2}-Lipschitz Multi-Orientation Continuation}
+\label{sec:joint_2lip}
+
+Fix two leaves $u \in \{+1\} \times \{\pm 1\}^{d_i - 1}$ and $v \in \{+1\} \times \{\pm 1\}^{d_j - 1}$ of a complete $+1$-rooted prefix-free tree $\mathcal{L}$, with $m = \min(d_i, d_j)$ and $M = \max(d_i, d_j)$. Let $(x_t)_{t \ge 0}, (y_t)_{t \ge 0}$ be any infinite unit-speed integer walks extending $(u, v)$. Since $x_1 = y_1 = +1$, orientation $(+1, -1)$ meets at $T_{+-} = 1$. For the remaining three orientations $o \in \{(++), (--), (-+)\}$, write $g_o(t) = a_o x_t - b_o y_t$ and $T_o = \min\{t \ge 1 : g_o(t) \ge 2\}$.
+
+For each intermediate horizon $k \in \{m, m+1, \dots, M\}$, define the $1$-Lipschitz upper envelope
+\[
+U_o(k) \;=\;
+\begin{cases}
+a_o x_m - b_o y_m, & k = m,\\
+a_o x_k - b_o y_m + (k - m), & d_i > d_j,\; k > m,\\
+a_o x_m - b_o y_k + (k - m), & d_j > d_i,\; k > m.
+\end{cases}
+\]
+Because the shorter leaf's continuation moves by at most $k - m$ over $[m, k]$, we have $g_o(k) \le U_o(k)$ and $U_o(k) \equiv 0 \pmod 2$. Let $\alive_o(k)$ hold iff $g_o(t) < 2$ for all $t \le m$ and $U_o(t) < 2$ for all $m < t \le k$; otherwise let $\hit_o \le k$ be the earliest time this fails. Whenever $\alive_o(k)$ holds, orientation $o$ cannot have met by time $k$, and $U_o(k) \le 0$ is even, so $\dhgap_o(k) = (2 - U_o(k))/2 \in \Z_{\ge 1}$ bounds the true half-gap $\Delta_o(k) = (2 - g_o(k))/2 \ge \dhgap_o(k) \ge 1$. Set $t_o(k) = k + \dhgap_o(k)$ if $\alive_o(k)$ holds and $t_o(k) = \hit_o$ otherwise. Each individual orientation satisfies $T_o \ge t_o(k)$, and in particular $T_{-+} \ge \beta_{-+}(u, v) := \max_{k \in [m, M]} t_{-+}(k)$.
+
+\begin{lemma}[Exact Four-Case Joint $2$-Lipschitz Multi-Orientation Bonus]
+\label{lem:joint_2lip}
+For every $k \in \{m, \dots, M\}$ and every pair of infinite unit-speed continuations $(x, y)$ extending $(u, v)$,
+\[
+T_{+-} + T_{++} + T_{--} + T_{-+} \;\ge\; 1 + t_{++}(k) + t_{--}(k) + t_{-+}(k) + \bon(k),
+\]
+where $\bon(k)$ is defined across the four mutually exclusive multi-survival cases by:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $\alive_{++}(k) \land \alive_{--}(k) \land \neg\alive_{-+}(k)$: $\bon(k) = 2$;
+  \item $\alive_{++}(k) \land \neg\alive_{--}(k) \land \alive_{-+}(k)$: $\bon(k) = \min\bigl(\dhgap_{++}(k), \dhgap_{-+}(k)\bigr) + \1_{\{d_j > d_i\}}(k - m)$;
+  \item $\neg\alive_{++}(k) \land \alive_{--}(k) \land \alive_{-+}(k)$: $\bon(k) = \min\bigl(\dhgap_{--}(k), \dhgap_{-+}(k)\bigr) + \1_{\{d_i > d_j\}}(k - m)$;
+  \item $\alive_{++}(k) \land \alive_{--}(k) \land \alive_{-+}(k)$: $\bon(k) = 4$ if $\dhgap_{-+}(k) = 1$, and $\bon(k) = 5$ if $\dhgap_{-+}(k) \ge 2$;
+\end{enumerate}
+and $\bon(k) = 0$ otherwise. Consequently, $\beta_4(u, v) := \max_{k \in [m, M]} \bigl(1 + t_{++}(k) + t_{--}(k) + t_{-+}(k) + \bon(k)\bigr)$ is a valid pointwise integer lower bound on $4 T_{\mathrm{mean}}^{\mathrm{disc}}(x, y)$.
+\end{lemma}
+
+\begin{proof}
+Fix $k \in [m, M]$ and shift coordinates from time $k$: $\tilde{x}_s = x_{k+s} - x_k$, $\tilde{y}_s = y_{k+s} - y_k$ ($s \ge 0$). Each unit step $(\tilde{x}_r - \tilde{x}_{r-1},\, \tilde{y}_r - \tilde{y}_{r-1}) \in \{+1, -1\}^2$ belongs to one of four \emph{mutually disjoint} step types:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Type $A$: $(+1, -1)$, changing $(\tilde{x} - \tilde{y},\, \tilde{x} + \tilde{y})$ by $(+2, 0)$;
+  \item Type $B$: $(-1, +1)$, changing $(\tilde{x} - \tilde{y},\, \tilde{x} + \tilde{y})$ by $(-2, 0)$;
+  \item Type $C$: $(+1, +1)$, changing $(\tilde{x} - \tilde{y},\, \tilde{x} + \tilde{y})$ by $(0, +2)$;
+  \item Type $E$: $(-1, -1)$, changing $(\tilde{x} - \tilde{y},\, \tilde{x} + \tilde{y})$ by $(0, -2)$.
+\end{itemize}
+Let $A_s, B_s, C_s, E_s$ be the cumulative non-decreasing counts up to step $s$, so $A_s + B_s + C_s + E_s = s$, $\tilde{x}_s - \tilde{y}_s = 2(A_s - B_s)$, and $\tilde{x}_s + \tilde{y}_s = 2(C_s - E_s)$. For any surviving orientation $o$ with $s_o = T_o - k \ge 1$, reaching $g_o(k + s_o) = 2$ requires:
+\[
+A_{s_{++}} - B_{s_{++}} = \Delta_{++}, \qquad B_{s_{--}} - A_{s_{--}} = \Delta_{--}, \qquad E_{s_{-+}} - C_{s_{-+}} = \Delta_{-+},
+\]
+so in particular $A_{s_{++}} \ge \Delta_{++}$, $B_{s_{--}} \ge \Delta_{--}$, and $E_{s_{-+}} \ge \Delta_{-+}$. Write $s_1 = s_{++}$, $s_2 = s_{--}$, $s_3 = s_{-+}$.
+
+Observe first that $U_{++}(k) + U_{--}(k) = 2(k - m)$. If $k > m$, then $U_{++}(k) + U_{--}(k) \ge 2$; since both terms are even, at least one is $\ge 2$, contradicting $\alive_{++}(k) \land \alive_{--}(k)$. Hence whenever both $(++)$ and $(--)$ are alive at $k$, we must have $k = m$, $x_m = y_m$, $\Delta_{++} = \Delta_{--} = \dhgap_{++} = \dhgap_{--} = 1$, and $\Delta_{-+} = \dhgap_{-+} = 1 + x_m =: \delta_0 \ge 1$.
+
+\emph{Case~1 ($\alive_{++} \land \alive_{--} \land \neg\alive_{-+}$):} Since $A_s - B_s$ cannot equal both $+1$ and $-1$ simultaneously, $s_1 \ne s_2$; by symmetry assume $s_1 < s_2$. Then $s_1 \ge A_{s_1} \ge 1$, while $A_{s_2} \ge A_{s_1} \ge 1$ and $B_{s_2} - A_{s_2} = 1$ force $B_{s_2} \ge 2$, hence $s_2 \ge A_{s_2} + B_{s_2} \ge 3$. Thus $s_1 + s_2 \ge 4 = \dhgap_{++} + \dhgap_{--} + 2$.
+
+\emph{Case~4 ($\alive_{++} \land \alive_{--} \land \alive_{-+}$):} By symmetry assume $s_1 < s_2$, so $A_{s_1} \ge 1$, $A_{s_2} + B_{s_2} \ge 3$, and $E_{s_3} \ge \delta_0 \ge 1$. Because $A, B, E$ are non-decreasing counts of disjoint step types:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $s_3 \le s_1 < s_2$: $s_3 \ge \delta_0$, $s_1 \ge A_{s_1} + E_{s_3} \ge \delta_0 + 1$, $s_2 \ge (A_{s_2}+B_{s_2}) + E_{s_3} \ge \delta_0 + 3$, so $s_1 + s_2 + s_3 \ge 3\delta_0 + 4$.
+  \item If $s_1 < s_3 \le s_2$: $s_1 \ge 1$, $s_3 \ge A_{s_1} + E_{s_3} \ge \delta_0 + 1$, $s_2 \ge (A_{s_2}+B_{s_2}) + E_{s_3} \ge \delta_0 + 3$, so $s_1 + s_2 + s_3 \ge 2\delta_0 + 5$.
+  \item If $s_1 < s_2 < s_3$: $s_1 \ge 1$, $s_2 \ge 3$, $s_3 \ge (A_{s_2}+B_{s_2}) + E_{s_3} \ge \delta_0 + 3$, so $s_1 + s_2 + s_3 \ge \delta_0 + 7$.
+\end{itemize}
+Taking the minimum gives $s_1 + s_2 + s_3 \ge \min(3\delta_0 + 4, 2\delta_0 + 5, \delta_0 + 7) = (1 + 1 + \delta_0) + \bon(k)$ with $\bon(k) = 4$ for $\delta_0 = 1$ and $\bon(k) = 5$ for $\delta_0 \ge 2$.
+
+\emph{Case~2 ($\alive_{++} \land \neg\alive_{--} \land \alive_{-+}$):} Because $A$ and $E$ count disjoint step types, if $s_1 \le s_3$ then $s_1 \ge \Delta_{++}$ and $s_3 \ge A_{s_1} + E_{s_3} \ge \Delta_{++} + \Delta_{-+}$ (sum $\ge 2\Delta_{++} + \Delta_{-+}$), while if $s_3 \le s_1$ then $s_3 \ge \Delta_{-+}$ and $s_1 \ge A_{s_1} + E_{s_3} \ge \Delta_{++} + \Delta_{-+}$ (sum $\ge \Delta_{++} + 2\Delta_{-+}$). Hence
+\[
+s_1 + s_3 \;\ge\; \Delta_{++} + \Delta_{-+} + \min(\Delta_{++}, \Delta_{-+}).
+\]
+Write $e_1 = \Delta_{++} - \dhgap_{++} \ge 0$ and $e_2 = \Delta_{-+} - \dhgap_{-+} \ge 0$. If $d_i \ge d_j$, monotonicity yields $s_1 + s_3 \ge \dhgap_{++} + \dhgap_{-+} + \min(\dhgap_{++}, \dhgap_{-+})$. If instead $d_j > d_i$, then $y_k$ is fixed while $x_k = x_m + \delta$ with $|\delta| \le k - m$. Because $x_k$ enters $g_{++}(k) = x_k - y_k$ and $g_{-+}(k) = -x_k - y_k$ with opposite signs,
+\[
+e_1 \;=\; \frac{(k - m) - \delta}{2} \;\ge\; 0, \qquad e_2 \;=\; \frac{(k - m) + \delta}{2} \;\ge\; 0, \qquad e_1 + e_2 \;=\; k - m.
+\]
+Hence $s_1 + s_3 \ge (\dhgap_{++} + e_1) + (\dhgap_{-+} + e_2) + \min(\dhgap_{++} + e_1, \dhgap_{-+} + e_2) \ge \dhgap_{++} + \dhgap_{-+} + \min(\dhgap_{++}, \dhgap_{-+}) + (k - m)$.
+
+\emph{Case~3 ($\neg\alive_{++} \land \alive_{--} \land \alive_{-+}$):} Exact mirror of Case~2 with step types $B$ vs.\ $E$ and $y_k$ entering $g_{--}(k) = -x_k + y_k$ and $g_{-+}(k) = -x_k - y_k$ with opposite signs when $d_i > d_j$.
+\end{proof}
+
+\subsection{Stage~B(ii)--(iii): Zero-Leakage Hierarchical \texorpdfstring{$R_U$}{RU} Injection and Overlapping SOS}
+\label{sec:hier_overlap}
+
+Let $T$ be a complete prefix-free binary tree rooted at $+1$ with leaf set $\mathcal{L}$ (depths $d_u \in [d_{\min}, H]$). Given nonnegative depth weights $\alpha_d \ge 0$ with $\sum_{d} \alpha_d \le 1$, assign nonnegative weights $\theta_z \ge 0$ to all nodes $z \in T$ by setting $\theta_z = \alpha_{|z|}$ for every internal node $z \in T$ (with $\alpha_d = 0$ outside the active depths) and $\theta_u = 1 - \sum_{d < d_u} \alpha_d \ge 0$ for every leaf $u \in \mathcal{L}$. By construction, every leaf $u \in \mathcal{L}$ satisfies the exact ancestor partition of unity $\sum_{z \preceq u} \theta_z = 1$. For any pair of leaves $(u, v) \in \mathcal{L} \times \mathcal{L}$, define
+\[
+c_\theta(u, v) \;=\; \sum_{\substack{z \in T \\ z \preceq u,\, z \preceq v}} \theta_z \;\in\; [0, 1].
+\]
+Notice that $c_\theta(u, u) = \sum_{z \preceq u} \theta_z = 1$ for every leaf $u \in \mathcal{L}$ (zero diagonal leakage across heterogeneous leaf depths), while for $u \ne v$ prefix-freeness restricts the sum to strict common ancestors $z \prec u, v$.
+
+\begin{theorem}[Zero-Leakage Hierarchical Subtree $R_U$ Injection]
+\label{thm:hier_ru}
+Let $r_U \le R_U$ be any certified lower bound on the directed-line value. Define the symmetric matrix $B^{\mathrm{hier}} \in \Q^{\mathcal{L} \times \mathcal{L}}$ by
+\begin{equation}
+\label{eq:Bhier}
+4 B^{\mathrm{hier}}(u, v) \;=\; \bigl(1 - c_\theta(u, v)\bigr) \beta_4(u, v) + c_\theta(u, v)\bigl(1 + \beta_{-+}(u, v)\bigr) + 2 \sum_{\substack{z \in T \\ z \preceq u,\, z \preceq v}} \theta_z \bigl(|z| + r_U\bigr),
+\end{equation}
+where $\beta_4$ and $\beta_{-+}$ are the pointwise lower bounds of Lemma~\ref{lem:joint_2lip}. Then $R \ge \min_{p \in \Delta^{\mathcal{L}}} p^\top B^{\mathrm{hier}} p$.
+\end{theorem}
+
+\begin{proof}
+Let $\mu$ be any normalized discrete strategy on $\{+1\} \times \{\pm 1\}^{\N}$ with leaf probability vector $p \in \Delta^{\mathcal{L}}$. For any node $z \in T$ and leaf $u \in \mathcal{L}$, prefix-freeness implies $A_u \subseteq A_z$ if $z \preceq u$ and $A_u \cap A_z = \emptyset$ otherwise, so on $A_u \times A_v$ we have $\1_{A_z}(w)\1_{A_z}(w') = \1_{\{z \preceq u,\, z \preceq v\}}$ and $c_\theta(u, v) = \sum_{z \in T} \theta_z \1_{A_z \times A_z}(w, w') \in [0, 1]$. Writing $X(w, w') = 4 T_{\mathrm{mean}}^{\mathrm{disc}}(w, w') = T_{+-} + T_{-+} + 2 T_{\mathrm{dir}}^{\mathrm{disc}}(w, w')$ and splitting $1 = (1 - c_\theta(u, v)) + c_\theta(u, v)$ on each cylinder product $A_u \times A_v$ gives the exact identity
+\[
+X(w, w') \;=\; \bigl(1 - c_\theta(u, v)\bigr) X(w, w') + c_\theta(u, v)\bigl(T_{+-} + T_{-+}\bigr) + 2 \sum_{z \in T} \theta_z \1_{A_z \times A_z}(w, w') T_{\mathrm{dir}}^{\mathrm{disc}}(w, w').
+\]
+Taking expectations over $(w, w') \sim \mu \otimes \mu$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Since $1 - c_\theta(u, v) \ge 0$ and $X \ge \beta_4(u, v)$ pointwise on $A_u \times A_v$ (Lemma~\ref{lem:joint_2lip}), the first term has expectation at least $\sum_{u, v} p_u p_v (1 - c_\theta(u, v)) \beta_4(u, v)$.
+  \item Since $c_\theta(u, v) \ge 0$, $T_{+-} = 1$, and $T_{-+} \ge \beta_{-+}(u, v)$ pointwise on $A_u \times A_v$, the second term has expectation at least $\sum_{u, v} p_u p_v c_\theta(u, v)(1 + \beta_{-+}(u, v))$.
+  \item By linearity over the finite tree $T$, the third term equals $2 \sum_{z \in T} \theta_z \E_{\mu \otimes \mu}[T_{\mathrm{dir}}^{\mathrm{disc}} \1_{A_z \times A_z}]$. For every node $z \in T$, paths in $A_z \times A_z$ coincide on $[0, |z|]$ and cannot meet in $(+1, +1)$ or $(-1, -1)$ before time $|z|$; conditioning on $A_z \times A_z$ yields i.i.d.\ suffixes $\sim \mu_z \otimes \mu_z$, so $\E[T_{\mathrm{dir}}^{\mathrm{disc}} \1_{A_z \times A_z}] \ge p_z^2(|z| + R_U) \ge p_z^2(|z| + r_U) = \sum_{u, v : z \preceq u, v} p_u p_v (|z| + r_U)$.
+\end{enumerate}
+Dividing by $4$ gives $\E_{\mu \otimes \mu}[T_{\mathrm{mean}}^{\mathrm{disc}}] \ge p^\top B^{\mathrm{hier}} p$ with zero double-counting across orientations or tree depths. Applying Theorem~\ref{thm:grid_reduction}(4) and Corollary~\ref{cor:sign_and_RU}(1) concludes the proof.
+\end{proof}
+
+To capture dense local prefix-neighborhood correlations alongside global low-rank structure without incurring $O(N^2)$ certificate storage, we decompose the dual PSD matrix into a global low-rank Gram matrix plus two half-block-shifted full-rank block-diagonal Gram layers.
+
+\begin{theorem}[Overlapping Two-Layer Block-Diagonal plus Low-Rank Exact Integer SOS]
+\label{thm:overlapping_sos}
+Let $U \in \Z^{r \times N}$, let $L_A = \{L_A^{(k)}\}_{k=1}^{K_A}$ be square integer blocks covering a partition of $\{0, \dots, N-1\}$ into contiguous intervals of width $\le b$ (offset $0$), and let $L_B = \{L_B^{(k)}\}_{k=1}^{K_B}$ be square integer blocks covering a shifted partition (offset $b/2$). For any $D_q \in \Z_{>0}$, the symmetric matrix
+\[
+S \;=\; \frac{1}{D_q^2}\Bigl(U^\top U + \blk_0(L_A^\top L_A) + \blk_{b/2}(L_B^\top L_B)\Bigr)
+\]
+is positive semidefinite ($S \succeq 0$). Consequently, for any symmetric matrix $B^{\mathrm{hier}} \in \Q^{N \times N}$ with denominator $Q_B$,
+\[
+\min_{p \in \Delta^{N-1}} p^\top B^{\mathrm{hier}} p \;\ge\; \frac{1}{Q_B D_q^2} \min_{0 \le i, j < N}\!\Bigl(D_q^2 (Q_B B^{\mathrm{hier}})_{i,j} - Q_B (D_q^2 S)_{i,j}\Bigr),
+\]
+and every block Gram product is bit-exact in binary64 whenever the maximum squared column norms of $U$, $L_A$, and $L_B$ each lie below $2^{52}$.
+\end{theorem}
+
+\begin{proof}
+Each term $U^\top U$, $\blk_0(L_A^\top L_A)$, and $\blk_{b/2}(L_B^\top L_B)$ is a sum of principal-submatrix embeddings of Gram matrices $M^\top M \succeq 0$, so $S \succeq 0$. The lower bound and bit-exactness follow identically to Theorem~\ref{thm:sos}.
+\end{proof}
+
+\begin{corollary}[Flagship Exact $H = 19$ Rational Lower Bound]
+\label{cor:d19_exact}
+Over the complete $+1$-rooted prefix-free tree \code{ptree\_D19\_N10632} with $N = 10{,}632$ leaves spanning depths $7\text{--}19$ (leaf counts $24, 43, 9, 11, 18, 30, 75, 594, 232, 651, 3{,}422, 541, 4{,}982$ for $d = 7, \dots, 19$; $24.66\times$ smaller than uniform $2^{18} = 262{,}144$), using $r_U = 4322/1024 < R_U$ from Corollary~\ref{cor:ru_exact} and active depth weights $\alpha_{17} = 3/10$, $\alpha_{18} = 4/10$, $\alpha_{19} = 3/10$ (so leaf remainders satisfy $\theta_u = 1$ for $d_u \le 17$, $\theta_u = 7/10$ for $d_u = 18$, and $\theta_u = 3/10$ for $d_u = 19$), the integer certificate stored in \cpath{cert_D19_U_int32.npz} ($U \in \Z^{1536 \times 10632}$) and \cpath{cert_D19_blocks_int32.npz} ($K_A = 42$ blocks at offset $0$, $K_B = 43$ blocks at offset $128$, width $b = 256$) at scale $D_q = 2^{17}$ and $Q_B = 40{,}960$ satisfies:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Bit-exact column-norm bounds: $\max\|U_i\|_2^2 = 141{,}348{,}905{,}183$, $\max\|(L_A)_i\|_2^2 = 25{,}350{,}794{,}653$, and $\max\|(L_B)_i\|_2^2 = 24{,}011{,}800{,}123$ (all $\ll 2^{52}$);
+  \item Zero \code{int64} overflow: $\max(Q_B B^{\mathrm{hier}} D_q^2) = 8.874 \times 10^{15} < 2^{62}$ and $Q_B(\max\|U_i\|_2^2 + \max\|(L_A)_i\|_2^2 + \max\|(L_B)_i\|_2^2) = 7.81 \times 10^{15} < 2^{62}$;
+  \item Minimum integer slack $m_{\mathrm{int}} = 2{,}989{,}903{,}773{,}614{,}080$ over $Q_B D_q^2 = 703{,}687{,}441{,}776{,}640$ ($\gcd = 81{,}920$), attained at $(i^*, j^*) = (862, 1241)$ (depth-$19$ leaf \code{+---++-+++-++++--++} and depth-$18$ leaf \code{+---+++--++++-++++}).
+\end{itemize}
+By Theorems~\ref{thm:hier_ru} and~\ref{thm:overlapping_sos},
+\begin{equation}
+\label{eq:d19_exact}
+R \;\ge\; \frac{2\,989\,903\,773\,614\,080}{703\,687\,441\,776\,640} \;=\; \frac{36\,497\,848\,799}{8\,589\,934\,592} \;=\; 4.248908813926391\ldots
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Stage~B of \cpath{verify_d19.py} verifies prefix-freeness, $+1$ root, and exact Kraft measure $\sum_i 2^{19 - d_i} = 2^{18}$ of \code{ptree\_D19\_N10632}, validates all column-norm-squared bounds ($< 2^{52}$) and \code{int64} headroom ($< 2^{62}$), asserts zero fractional part on every binary64 Gram entry, evaluates all $10{,}632^2 = 113{,}039{,}424$ pairs, and independently recomputes $(862, 1241)$ plus $200$ stratified pairs ($50$ diagonal, $50$ $L_A$-block, $50$ $L_B$-block, $50$ global) in pure arbitrary-precision Python \code{int} arithmetic (total runtime $\approx 30\text{--}42$\,s on CPU, exit~$0$). Reducing $m_{\mathrm{int}} / (Q_B D_q^2)$ by $\gcd = 81{,}920$ yields~\eqref{eq:d19_exact}.
 \end{proof}
 
 \begin{table}[t]
 \centering
-\caption{Summary of the three standalone exact-rational certificates independently verified by \mbox{\cpath{verify.py}} ($\approx 11$\,s) and \mbox{\cpath{verify_adaptive.py}} ($\approx 70$\,s) with zero floating-point approximation in bounds.}
+\caption{Complete inventory of all six standalone exact-rational certificates independently verified by \cpath{verify.py}, \cpath{verify_adaptive.py}, and \cpath{verify_d19.py} with zero floating-point approximation in bounds.}
 \label{tab:certs}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X r}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X r @{}}
 \toprule
-\textbf{Artifact (Size)} & \textbf{Dimensions \& Verified Invariants} & \textbf{Exact Certified Bound} \\
+\textbf{Artifact (Verifier)} & \textbf{Dimensions \& Verified Invariants} & \textbf{Exact Certified Bound} \\
 \midrule
-\cpath{policy_R29_int.tsv} ($54$\,KB) & $M = 29$, $N = 3{,}600$ words, $x_1 = +1$, $x_{29} = -1$, $\sum W = 99{,}999{,}997$, $\text{opp\_surv} = 0$ ($51.84\text{M}$ signed pairs) & $R \le \dfrac{42510684588825889}{9998085841071226}$ \\[9pt]
-\cpath{cert_U_B15_int32.npy} ($12.6$\,MB) & Uniform $M = 15$, $192 \times 16{,}384$ \code{int32}, $D = 2^{17}$, $\max\|U_i\|_2^2 = 1.088\times 10^{11} < 2^{52}$, argmin $(1933, 1934)$ & $R \ge \dfrac{36346821913}{8589934592}$ \\[9pt]
-\cpath{cert_adaptive_T20_int32.npz} ($4.7$\,MB) & Adaptive $d \in [9,20]$, $192 \times 20{,}956$ \code{int32}, $D = 2^{17}$, $\max\|U_i\|_2^2 = 1.212\times 10^{11} < 2^{52}$, argmin $(2880, 4061)$ & $R \ge \dfrac{568599549}{134217728}$ \\
+\cpath{policy_R29_int.tsv} (\cpath{verify.py}) & $M = 29$, $3{,}600$ words, $x_1 = +1$, $x_{29} = -1$, $\sum W = 99{,}999{,}997$, $\text{opp\_surv} = 0$ & $R \le \dfrac{42510684588825889}{9998085841071226}$ \\[7pt]
+\cpath{cert_U_B15_int32.npy} (\cpath{verify.py}) & Uniform $M = 15$, $192 \times 16{,}384$ \code{int32}, $D_q = 2^{17}$, $\max\|U_i\|_2^2 = 1.088\times 10^{11} < 2^{52}$, argmin $(1933, 1934)$ & $R \ge \dfrac{36346821913}{8589934592}$ \\[7pt]
+\cpath{cert_adaptive_T20_int32.npz} (\cpath{verify_adaptive.py}) & Adaptive $d \in [9,20]$, $192 \times 20{,}956$ \code{int32}, $D_q = 2^{17}$, $\max\|U_i\|_2^2 = 1.212\times 10^{11} < 2^{52}$, argmin $(2880, 4061)$ & $R \ge \dfrac{568599549}{134217728}$ \\[7pt]
+\cpath{cert_RU_n12_int32.npz} (\cpath{verify_d19.py}, Stage~A) & Directed $n = 12$, $N_{\mathrm{half}} = 2{,}048$, $r = (176, 176)$, $D_u = 2^{16}$, $\max\|\mathrm{col}\|_2^2 \le 3.044\times 10^{10} < 2^{52}$, seed $r_0 = 4318/1024$ & $R_U \ge \dfrac{9065043639}{2147483648}$ \\[7pt]
+\cpath{cert_D19_U_int32.npz} + \cpath{cert_D19_blocks_int32.npz} (\cpath{verify_d19.py}, Stage~B) & Adaptive $d \in [7,19]$, $N = 10{,}632$ leaves, $r = 1{,}536$ + $(42, 43)$ overlapping $256\times 256$ blocks, $D_q = 2^{17}$, $\max\|\mathrm{col}\|_2^2 \le 1.413\times 10^{11} < 2^{52}$, argmin $(862, 1241)$ & $R \ge \dfrac{36497848799}{8589934592}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Version~2 Upgrade: Exact \texorpdfstring{$D=19$}{D=19} Overlapping SOS (\texorpdfstring{$4.24890881$}{4.24890881}) and Lean~4 Continuous-to-Discrete Bridge}
-\label{sec:v2}
-
-To close the remaining gap from $4.236397$ to within $0.001091$ of $17/4 = 4.25$ and eliminate the unformalized continuous-to-discrete dependency, Version~2 introduces three exact upgrades verified by \cpath{verify_d19.py} and \cpath{lean/}:
-
-\begin{theorem}[Exact $R_U$ Bootstrap and $D=19$ Overlapping SOS Lower Bound]
-\label{thm:d19}
-The standalone exact verifier \cpath{verify_d19.py} certifies two zero-float bounds:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Stage~A (Directed-Line Lower Bound):} Using word-negation-symmetric rank-$176$ \code{int32} SOS factors in \cpath{cert_RU_n12_int32.npz} ($n=12$, $N_{\text{half}}=2{,}048$, $D=2^{16}$, column norm square $\le 3.044\times 10^{10} < 2^{52}$) and subtree weights $\{(10,5/20),\allowbreak\,(11,8/20),\allowbreak\,(12,7/20)\}$ with seed $r_0 = 4318/1024$, the $5$-line directed bootstrap proves
-  \[
-    R_U \;\ge\; \frac{9\,065\,043\,639}{2\,147\,483\,648} \;=\; 4.221239890437573\ldots \;>\; \frac{4322}{1024}.
-  \]
-  \item \textbf{Stage~B (Undirected-Line $D=19$ Overlapping SOS):} Over the $N = 10{,}632$-leaf complete prefix-free adaptive tree spanning depths $7\text{--}19$ (\cpath{cert_D19_blocks_int32.npz}, \cpath{cert_D19_U_int32.npz}), combining exact joint $2$-Lipschitz multi-orientation continuation, zero-leakage hierarchical $R_U = 4322/1024$ injection ($dw = \{17:3/10, 18:4/10, 19:3/10\}$), and the $2$-layer overlapping $256\times 256$ block-diagonal plus rank-$1{,}536$ \code{int32} SOS certificate $S = D_q^{-2}(U^\top U + \operatorname{blk}_0(L_A^\top L_A) + \operatorname{blk}_{128}(L_B^\top L_B)) \succeq 0$ ($D_q = 2^{17}$, $\max\|U_i\|_2^2 = 1.413\times 10^{11} < 2^{52}$, $\max(Q_B B D_q^2) = 8.874\times 10^{15} < 2^{62}$) yields the zero-float exact rational lower bound
-  \[
-    R \;\ge\; \frac{36\,497\,848\,799}{8\,589\,934\,592} \;=\; 4.248908813926391\ldots
-  \]
-  verified across all $10{,}632^2$ pairs plus arbitrary-precision Python \code{int} cross-checks on argmin $(862, 1241)$ and $200$ pairs in \cpath{verify_d19.py} ($\approx 30$\,s CPU, exit~$0$).
-\end{enumerate}
-\end{theorem}
-
-\begin{theorem}[Lean~4 Kernel-Verified Continuous-to-Discrete Borel-Measurable Reduction]
-\label{thm:lean}
-In $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/GridReduction.lean}, $882$ LOC; \cpath{lean/opg-rendezvous-on-a-line.R1.H1.R1.lean}, $684$ LOC; \cpath{lean/opg-rendezvous-on-a-line.R1.H1.R1.H1.lean}, $87$ LOC; strictly standard axioms \code{[propext, Classical.choice, Quot.sound]}), we formalize the continuous-to-discrete reduction directly against \code{OMA.S\_opg\_rendezvous\_on\_a\_line.rendezvousValue}:
-a closed-form non-recursive rotated-coordinate staircase \code{gridU} resolves simultaneous diagonal-crossing tie-breaking, a $10$-line rational characterization (\code{hitsCell\_iff\_exists\_rat}) establishes Borel measurability, \code{gridOrientationMean\_le\_orientationMean} proves pointwise $4$-orientation dominance, and \code{rendezvousValue\_ge\_of\_tree\_bound} pushes any Borel probability law onto any finite complete \code{PrefixTree}.
-\end{theorem}
-
 \section{Scope, Boundaries, and Open Questions}
 \label{sec:scope}
 
-\paragraph{Explicit Boundaries.}
-Three boundaries should be stated clearly:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \emph{The $17/4 = 4.25$ conjecture remains open.} Our flagship exact outward-rounded bracket $[4.248908813926,\allowbreak\, 4.251882336737]$ (width $0.00297352$) still strictly contains $17/4 = 4.25$, with a gap of $0.00109119$ below and $0.00188234$ above.
-  \item \emph{Exact certificates vs.\ exploratory FP64 optimization.} Only the integer/\code{Fraction} bounds from \cpath{verify.py}, \cpath{verify_adaptive.py}, and \cpath{verify_d19.py} are claimed as zero-float certified ($R \ge 4.248908813926\ldots$, $R_U \ge 4.221239890437\ldots$). Separately, an exploratory GPU run on a dual-guided depth-$20$ tree (\code{dualD20}, $N = 14{,}132$ leaves, rank $r = 6{,}144$ plus $2\times 256\times 256$ overlapping blocks) reached an unquantized FP64 lower bound of $4.24917677$ (gap $0.000823$ below $4.25$); this FP64 figure is reported strictly as a diagnostic roadmap benchmark rather than a zero-float certificate.
-  \item \emph{Lean~4 bridge scope.} The continuous-to-discrete Borel-measurable reduction is now kernel-verified in \cpath{lean/} (closing the continuous-to-step dependency noted in v1); verifying the large $10{,}632\times 10{,}632$ integer Gram matrix directly inside Lean~4 remains an engineering follow-up once a rational certificate crossing $17/4$ is obtained.
+Three explicit boundaries clarify the exact scope of our results:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{The Han--Du--Vera--Zuluaga conjecture $R = 17/4$ remains open.} Our flagship exact outward-rounded bracket $[4.248908813926,\allowbreak\, 4.251882336737]$ (width $0.00297352$) still strictly encloses $17/4 = 4.25$, leaving a gap of $0.00109119$ below and $0.00188234$ above.
+  \item \emph{Strict separation between exact rational certificates and exploratory FP64 optimization.} Only the integer/\code{Fraction} bounds in Table~\ref{tab:certs} are claimed as zero-float certified ($R \ge 4.248908813926\ldots$, $R \le 4.251882336736\ldots$, $R_U \ge 4.221239890437\ldots$). Separately, an exploratory GPU optimization on a dual-guided depth-$20$ tree (\code{dualD20}, $N = 14{,}132$ leaves, rank $r = 6{,}144$ plus two-layer $256\times 256$ overlapping blocks) reached an unquantized FP64 lower bound of $4.24917677$ (gap $0.000823$ below $4.25$); this FP64 figure is reported strictly as a computational roadmap benchmark rather than a zero-float certificate.
+  \item \emph{Verification trust base and future Lean~4 integration.} The continuous-to-discrete Borel-measurable reduction (Theorem~\ref{thm:grid_reduction}) is formally kernel-verified in \cpath{lean/} ($1{,}653$~LOC, zero \code{sorry}, strictly standard axioms). The large finite integer Gram evaluations in Corollaries~\ref{cor:upper}, \ref{cor:ru_exact}, and~\ref{cor:d19_exact} are checked by standalone deterministic Python scripts (\cpath{verify.py}, \cpath{verify_adaptive.py}, \cpath{verify_d19.py}) using exact integer arithmetic plus non-Strassen IEEE-754 binary64 Cauchy--Schwarz guarantees (Theorem~\ref{thm:sos}(2)) and $200$ stratified pure-Python arbitrary-precision cross-checks. Importing the finite integer Gram verification directly inside Lean~4 remains an engineering follow-up once a rational certificate crossing $17/4$ (or resolving $R = 17/4$) is obtained.
 \end{enumerate}
 
 \section*{Reproducibility and AI-Assistance Disclosure}
 
 \paragraph{Reproducibility and Code Availability.}
-All scripts, Lean~4 files, and certificates are available at \url{https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds}. Running \code{python3 verify\_d19.py} independently verifies Stage~A ($R_U \ge 4.22123989\ldots$) and Stage~B ($R \ge 4.24890881\ldots$) in $\approx 30$\,s on CPU with zero floating-point trust; \code{python3 verify.py} ($\approx 11$\,s) and \code{python3 verify\_adaptive.py} ($\approx 70$\,s) reproduce all v1 certificates.
+All scripts, Lean~4 files, and exact integer certificates are archived at \url{https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds}. Running \code{python3 verify\_d19.py} independently verifies Stage~A ($R_U \ge 4.22123989\ldots$) and Stage~B ($R \ge 4.24890881\ldots$) in $\approx 30\text{--}42$\,s on CPU with zero floating-point trust; \code{python3 verify.py} ($\approx 11\text{--}24$\,s) and \code{python3 verify\_adaptive.py} ($\approx 70\text{--}115$\,s) reproduce all baseline certificates.
 
 \paragraph{AI-Assistance Disclosure.}
-In preparing this research note, Lean~4 formalization, optimization experiments, exact verification code, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, Lean tactic engineering, solver prototyping, and manuscript editing. Every integer survival count, prefix-tree completeness check, Sum-of-Squares Gram bound, exact rational fraction, and inequality reported in this paper was deterministically verified by \cpath{verify_d19.py}, \cpath{verify.py}, and \cpath{verify_adaptive.py}, and every Lean~4 theorem was verified by the Lean~4 kernel with zero \code{sorry} and standard axioms only; no LLM or external service is required to run or verify any result.
+In preparing this study, Lean~4 formalization, optimization experiments, exact verification code, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, Lean tactic engineering, solver prototyping, and manuscript editing. Every integer survival count, prefix-tree completeness check, Sum-of-Squares Gram bound, exact rational fraction, and inequality reported in this paper was deterministically verified by \cpath{verify_d19.py}, \cpath{verify.py}, and \cpath{verify_adaptive.py}, and every Lean~4 theorem in \cpath{lean/} was verified by the Lean~4 kernel with zero \code{sorry} and standard axioms only; no language model or external service is required to run or verify any result.
 
 {\small
-\bibliographystyle{plain}
+\bibliographystyle{plainnat}
 \bibliography{references}
 }
 
