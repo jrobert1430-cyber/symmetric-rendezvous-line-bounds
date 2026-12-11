@@ -48,16 +48,20 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{\Large\textbf{Improved Exact-Rational Bounds and Lean~4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line}}
+\title{\vspace{-3.8em}\Large\textbf{Improved Exact-Rational Bounds and Lean~4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line}}
 
-\author{Josh Roberts\thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-6232-3934}{0009-0005-6232-3934}. See the Reproducibility and AI-Assistance Disclosure section at the end of the paper.}}
+\author{Josh Roberts\thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-6232-3934}{0009-0005-6232-3934}. Human research director and accountable author; mathematical discovery, formal verification, and primary manuscript drafting were carried out with autonomous AI agents (see the Authorship, Methodology, and Verification Notice on page~1 and the full disclosure section at the end of the paper).}}
 
-\date{December 10, 2026}
+\date{\vspace{-0.9em}December 10, 2026\vspace{-1.8em}}
 
 \begin{document}
 \maketitle
 
-\begin{abstract}
+\vspace{-1.2em}
+\begingroup
+\renewenvironment{quotation}{\list{}{\leftmargin=0em\rightmargin=0em\topsep=0pt\partopsep=0pt}\item\relax}{\endlist}
+\begin{abstract}\footnotesize
+\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
 In Alpern's symmetric rendezvous search problem on the real line, two indistinguishable players start at distance $2$ with independent uniform orientations, move at maximum speed $1$, and follow a common randomized strategy to minimize their expected first meeting time $R$ (conjectured by Han, Du, Vera, and Zuluaga to equal $17/4 = 4.25$). We establish simultaneous exact-rational improvements on \emph{both} endpoints:
 \[
 \frac{36\,497\,848\,799}{8\,589\,934\,592} \;\le\; R \;\le\; \frac{42\,510\,684\,588\,825\,889}{9\,998\,085\,841\,071\,226},
@@ -68,9 +72,23 @@ R_U \;\ge\; \frac{9\,065\,043\,639}{2\,147\,483\,648} \;=\; 4.221239890437\ldots
 \]
 Our exact bracket contracts the peer-reviewed Han--Du--Vera--Zuluaga (2008) interval $[4.1520,\allowbreak\,4.2574]$ by $35.45\times$ (closing $98.89\%$ of the lower gap to $17/4$) and narrows recent 2026 unrefereed public benchmarks by over $18\times$. Three methodological advances enable this contraction: (i)~a Borel-measurable rotated-coordinate staircase reduction from continuous $1$-Lipschitz paths to arbitrary complete variable-depth prefix trees, formalized in $1{,}653$ lines of \code{sorry}-free Lean~4 (\cpath{lean/}, standard axioms only); (ii)~an endpoint characterization of negative-drift distance-preserving renewal blocks yielding an unconditional $29$-step continuous-time upper bound; and (iii)~a $10{,}632$-leaf adaptive tree (maximum depth $H = 19$) combining a non-circular $R_U$ fixed-point bootstrap, an exact four-case joint $2$-Lipschitz multi-orientation continuation bound, zero-leakage hierarchical subtree $R_U$ injection, and overlapping two-layer $256\times 256$ block-diagonal plus rank-$1{,}536$ integer Sum-of-Squares certificates verified with zero floating-point trust (\cpath{verify_d19.py}). We report separately an unquantized FP64 exploratory lower bound of $4.24917677$ on a dual-guided depth-$20$ tree ($N = 14{,}132$, $r = 6{,}144$).
 \end{abstract}
+\endgroup
+\vspace{-0.4em}
 
 \noindent\textbf{MSC 2020:} 91A24, 90C22, 90C20, 68V20.\\
 \textbf{Keywords:} symmetric rendezvous search; Alpern rendezvous value; sum-of-squares; exact rational certificates; adaptive prefix tree; Lean~4.
+
+\vspace{4pt}
+{\setlength{\fboxsep}{4.5pt}\noindent\fcolorbox{black!25}{black!3}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Authorship, Methodology, and Verification Notice.}\\[2pt]
+\textbf{Human author (Josh Roberts):} Problem selection and formulation, research direction, design and operation of the automated discovery and formal-verification pipeline, review of results and framing, and full scholarly accountability for this manuscript.\\[1.5pt]
+\textbf{AI agents and automated systems:} Autonomous mathematical exploration, proof-strategy search, construction of the formal Lean~4.36.0 proofs and deterministic verification scripts, literature cross-checking, and primary drafting of the \LaTeX{} exposition (using general-purpose AI reasoning/coding agents alongside custom local verification harnesses).\\[1.5pt]
+\textbf{Evaluation lens for readers and referees:} No mathematical claim in this paper rests on human or AI authority. Every theorem is independently checkable from the self-contained proofs below and the accompanying machine-checked artifacts (the $1{,}653$-line \code{sorry}-free Lean~4 continuous-to-discrete reduction in \cpath{lean/}, exact \code{int32} Sum-of-Squares certificates, and deterministic Python verifiers \cpath{verify_d19.py}, \cpath{verify.py}, and \cpath{verify_adaptive.py}). Readers and referees should evaluate the work strictly on the faithfulness of the formal definitions to the cited literature, the mathematical validity of the proofs, and the reproducibility of the verification artifacts. See the full \hyperref[sec:disclosure]{Authorship, AI-Agent Role, and Reproducibility Disclosure} at the end of the paper.
+\end{minipage}%
+}}
+\medskip
 
 \section{Introduction}
 \label{sec:intro}
@@ -614,13 +632,16 @@ Three explicit boundaries clarify the exact scope of our results:
   \item \emph{Verification trust base and future Lean~4 integration.} The continuous-to-discrete Borel-measurable reduction (Theorem~\ref{thm:grid_reduction}) is formally kernel-verified in \cpath{lean/} ($1{,}653$~LOC, zero \code{sorry}, strictly standard axioms). The large finite integer Gram evaluations in Corollaries~\ref{cor:upper}, \ref{cor:ru_exact}, and~\ref{cor:d19_exact} are checked by standalone deterministic Python scripts (\cpath{verify.py}, \cpath{verify_adaptive.py}, \cpath{verify_d19.py}) using exact integer arithmetic plus non-Strassen IEEE-754 binary64 Cauchy--Schwarz guarantees (Theorem~\ref{thm:sos}(2)) and $200$ stratified pure-Python arbitrary-precision cross-checks. Importing the finite integer Gram verification directly inside Lean~4 remains an engineering follow-up once a rational certificate crossing $17/4$ (or resolving $R = 17/4$) is obtained.
 \end{enumerate}
 
-\section*{Reproducibility and AI-Assistance Disclosure}
+\phantomsection\label{sec:disclosure}\section*{Authorship, AI-Agent Role, and Reproducibility Disclosure}
 
-\paragraph{Reproducibility and Code Availability.}
-All scripts, Lean~4 files, and exact integer certificates are archived at \url{https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds}. Running \code{python3 verify\_d19.py} independently verifies Stage~A ($R_U \ge 4.22123989\ldots$) and Stage~B ($R \ge 4.24890881\ldots$) in $\approx 30\text{--}42$\,s on CPU with zero floating-point trust; \code{python3 verify.py} ($\approx 11\text{--}24$\,s) and \code{python3 verify\_adaptive.py} ($\approx 70\text{--}115$\,s) reproduce all baseline certificates.
+\paragraph{Human Author Role (Josh Roberts).}
+Josh Roberts conceived the project, selected and formulated the problem, directed the research program, designed and operated the automated discovery, optimization, and formal-verification pipeline, reviewed all mathematical claims, formalizations, and framing, and assumes full scholarly accountability for this manuscript.
 
-\paragraph{AI-Assistance Disclosure.}
-In preparing this study, Lean~4 formalization, optimization experiments, exact verification code, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, Lean tactic engineering, solver prototyping, and manuscript editing. Every integer survival count, prefix-tree completeness check, Sum-of-Squares Gram bound, exact rational fraction, and inequality reported in this paper was deterministically verified by \cpath{verify_d19.py}, \cpath{verify.py}, and \cpath{verify_adaptive.py}, and every Lean~4 theorem in \cpath{lean/} was verified by the Lean~4 kernel with zero \code{sorry} and standard axioms only; no language model or external service is required to run or verify any result.
+\paragraph{AI Agent and Automated System Role.}
+Autonomous AI reasoning and coding agents (including general-purpose large language model assistants such as Gemini and Claude) alongside custom locally trained reasoning models and automated verification harnesses carried out mathematical exploration, proof-strategy and optimization search, Lean~4 tactic engineering, construction of the deterministic verification scripts and SOS certificate pipelines, literature cross-checking, and primary drafting and editing of the \LaTeX{} manuscript under human direction and review.
+
+\paragraph{Code, Machine Verification, and Reproducibility.}
+All scripts, Lean~4 files, and exact integer certificates are archived at \url{https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds}. Running \code{python3 verify\_d19.py} independently verifies Stage~A ($R_U \ge 4.22123989\ldots$) and Stage~B ($R \ge 4.24890881\ldots$) in $\approx 30\text{--}42$\,s on CPU with zero floating-point trust; \code{python3 verify.py} ($\approx 11\text{--}24$\,s) and \code{python3 verify\_adaptive.py} ($\approx 70\text{--}115$\,s) reproduce all baseline certificates. Every integer survival count, prefix-tree completeness check, Sum-of-Squares Gram bound, exact rational fraction, and inequality reported in this paper was deterministically verified by \cpath{verify_d19.py}, \cpath{verify.py}, and \cpath{verify_adaptive.py}, and every Lean~4 theorem in \cpath{lean/} was verified by the Lean~4 kernel with zero \code{sorry} and standard axioms only; no language model or external service is required to run or verify any result.
 
 {\small
 \bibliographystyle{plainnat}
