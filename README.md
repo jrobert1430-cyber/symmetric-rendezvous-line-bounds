@@ -1,8 +1,17 @@
 # Improved Exact-Rational Bounds and Lean 4 Continuous-to-Discrete Reduction for Alpern's Symmetric Rendezvous Value on the Line
 
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Overview-38bdf8?style=flat-square&logo=github)](https://jrobert1430-cyber.github.io/symmetric-rendezvous-line-bounds/)
+[![License: Apache-2.0 / CC-BY-4.0](https://img.shields.io/badge/License-Apache--2.0%20%2F%20CC--BY--4.0-4ade80?style=flat-square)](LICENSE)
+
 **Author:** Josh Roberts  
+**Live Overview:** [jrobert1430-cyber.github.io/symmetric-rendezvous-line-bounds](https://jrobert1430-cyber.github.io/symmetric-rendezvous-line-bounds/)  
 **Manuscript:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib))  
 **License:** Apache-2.0 (code, Lean 4 formalization, and certificates) / CC-BY-4.0 (manuscript prose)
+
+> [!IMPORTANT]
+> **Plain-English Bottom Line:** Using zero-float exact `int32`/`Fraction` Sum-of-Squares certificates and a `1,653`-line `sorry`-free Lean 4 continuous-to-discrete reduction, we pinch Alpern's symmetric rendezvous value $R$ on the line to **`[4.248908813926, 4.251882336737]`** (width `0.00297352...`, **`35.45×` narrower** than Han–Du–Vera–Zuluaga 2008 and **`98.89%`** of the lower gap to $17/4 = 4.25$ closed). Every bound is deterministically verified on CPU in ~30s with zero floating-point trust.
+
+![Overview of Exact Rational Bounds and Lean 4 Reduction](figures/overview.svg)
 
 Exact integer/`fractions.Fraction`-certified improvements on **both** endpoints of Alpern's (1995) symmetric rendezvous value $R$ on the real line (initial separation $2$, maximum speed $1$, conjectured by Han–Du–Vera–Zuluaga 2008 to equal $17/4 = 4.25$), together with a **1,653-LOC `sorry`-free Lean 4 continuous-to-discrete Borel-measurable reduction** (`lean/`):
 
@@ -34,10 +43,10 @@ Three bottlenecks kept Alpern's symmetric rendezvous bracket wide and left conti
 | Master (Nov. 28, 2026) | — | `4.252998014` | — | **`-0.001116` UB** |
 | Tanaka (Dec. 5, 2026, Lean 4) | `4.199000000` | `4.254520000` | `0.055520` | **`18.67×` narrower** |
 | Best prior combined (Tanaka / Master) | `4.199000000` | `4.252998014` | `0.053998` | **`18.16×` narrower** |
-| This work v1 — uniform $M=15$ (`verify.py`) | `4.231326970` | `4.251882337` | `0.020555` | `6.91×` narrower |
-| This work v1 — adaptive $T\in[9,20]$ (`verify_adaptive.py`) | `4.236396767` | `4.251882337` | `0.015486` | `5.21×` narrower |
+| This work v1 — uniform `M = 15` (`verify.py`) | `4.231326970` | `4.251882337` | `0.020555` | `6.91×` narrower |
+| This work v1 — adaptive `T ∈ [9, 20]` (`verify_adaptive.py`) | `4.236396767` | `4.251882337` | `0.015486` | `5.21×` narrower |
 | **This work v2 — exact `D=19` overlapping SOS (`verify_d19.py`)** | **`4.248908814`** | **`4.251882337`** | **`0.002974`** | **Flagship exact bracket** |
-| *Exploratory FP64 only (unquantized `dualD20`, $r=6144$)* | *`4.24917677` (FP64)* | — | — | *Not zero-float certified* |
+| *Exploratory FP64 only (unquantized `dualD20`, `r = 6144`)* | *`4.24917677` (FP64)* | — | — | *Not zero-float certified* |
 
 ## Independent Verification
 
@@ -54,13 +63,26 @@ python3 verify.py
 python3 verify_adaptive.py
 ```
 
+## Assumptions, Verification & How to Challenge / Reproduce
+
+1. **Zero-Float Binary64 DGEMM & `int64` Exactness (`verify_d19.py`, `verify.py`, `verify_adaptive.py`):**
+   - Every certificate stores `int32` factors and checks the Cauchy–Schwarz column-norm bound `max ||col||_2^2 < 2^52` (`141,348,905,183`, `25,350,794,653`, and `24,011,800,123` in `D = 19`) so every partial sum in IEEE-754 `float64` DGEMM is an exact integer (`< 2^53`), verified entrywise for zero fractional part (`np.array_equal(G_f, G_int.astype(float64))`) plus explicit `int64` non-overflow guards (`< 2^62`).
+   - **Audit / falsification hook:** Every script independently recomputes the global argmin `(i*, j*)` (`(862, 1241)` for `D = 19`, `(1933, 1934)` for `M = 15`, `(2880, 4061)` for `T <= 20`) and `200` stratified random pairs (`100` for Stage A `R_U`) in pure-Python arbitrary-precision `int` arithmetic. Any discrepancy in Kraft completeness (`sum 2^-(d_u - 1) = 1`), zero-leakage subtree weights, or integer slack immediately fails with a non-zero exit code.
+2. **Upper-Bound Renewal Policy (`policy_R29_int.tsv`):**
+   - Audited by `verify.py` for exact length `29`, `x_1 = +1`, `x_29 = -1`, integer weights in `[11001, 83320]` summing to `99,999,997`, and `opp_surv = 0` across all `51,840,000` signed pairs (`verify/verification_receipt.json`).
+3. **Lean 4 Continuous-to-Discrete Bridge (`lean/`):**
+   - Compiled with `-DautoImplicit=false -DrelaxedAutoImplicit=false`, `0 sorry`, and strictly standard axioms `[propext, Classical.choice, Quot.sound]` against `OMAStatements.S_opg_rendezvous_on_a_line` / `OMAReductions.R_opg_rendezvous_on_a_line_R1` (`open-math-agents` + Mathlib).
+   - **What would challenge it:** Either a mismatch between `OMA.S_opg_rendezvous_on_a_line.rendezvousValue` and the classical Alpern definition, or a failure when checking `lean/GridReduction.lean` and the `OMA` reduction files inside an `open-math-agents` Lake workspace (`lake build` / `lake env lean`). Note that the finite `10,632 × 10,632` Gram evaluation itself is currently verified in standalone Python (`verify_d19.py`) rather than inside the Lean kernel.
+4. **Repository Audits:** See [`audit/BLIND_CRITIC_AUDIT.md`](audit/BLIND_CRITIC_AUDIT.md), [`audit/MANUSCRIPT_QA_SIGNOFF.md`](audit/MANUSCRIPT_QA_SIGNOFF.md), and [`audit/CITATION_AUDIT.md`](audit/CITATION_AUDIT.md) for line-by-line QA signoff and citation verification.
+
 ## Files
 
 - `paper/main.tex`, `paper/references.bib`, `paper/main.pdf` — Updated v2 self-contained arXiv-ready manuscript.
 - `lean/` — `1,653` LOC `sorry`-free Lean 4 continuous-to-discrete Borel-measurable reduction (`GridReduction.lean`, `opg-rendezvous-on-a-line.R1.H1.R1.lean`, `opg-rendezvous-on-a-line.R1.H1.R1.H1.lean`, `lean/README.md`).
 - `verify_d19.py` + `cert_RU_n12_int32.npz` (`1.1 MB`) + `cert_D19_blocks_int32.npz` (`13 MB`) + `cert_D19_U_int32.npz` (`37 MB`) — Flagship v2 exact integer/`Fraction` certificates (`R_U >= 4.221239890437...`, `R >= 4.248908813926...`).
 - `verify.py`, `verify_adaptive.py`, `policy_R29_int.tsv`, `cert_U_B15_int32.npy`, `cert_adaptive_T20_int32.npz` — Preserved v1 exact certificates and verifiers.
-- `verify/verification_receipt.json`, `FINDINGS.md`, `CITATION.cff`, `LICENSE`.
+- `figures/overview.svg`, `docs/index.html`, `docs/overview.svg` — Overview figure and GitHub Pages report.
+- `verify/verification_receipt.json`, `audit/`, `FINDINGS.md`, `CITATION.cff`, `LICENSE`.
 
 ## AI-Assistance Disclosure
 

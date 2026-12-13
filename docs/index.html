@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpern Symmetric Rendezvous on the Line — Exact Rational Bounds &amp; Lean 4 Reduction</title>
+  <meta name="description" content="Zero-float exact rational bounds 4.248908813926 <= R <= 4.251882336736 (35.45x narrower than HDVZ 2008) and 1,653-LOC sorry-free Lean 4 continuous-to-discrete reduction for Alpern's symmetric rendezvous value on the line.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.55rem, 3.4vw, 2.2rem);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    .lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .callout.scope {
+      border-left-color: var(--accent);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.42rem; font-weight: 700; margin-top: 4px; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .stat .v.good { color: var(--ok); }
+    .stat .v.accent { color: var(--accent); }
+    .stat .v.violet { color: var(--violet); }
+    .stat .s { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    figure {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.91rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #172033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .pill-good { color: var(--ok); font-weight: 600; }
+    .pill-muted { color: var(--muted); font-style: italic; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn:hover { background: #263449; text-decoration: none; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Exact-Rational SOS Certificates &amp; Lean 4 Formalization</div>
+  <h1>Alpern's Symmetric Rendezvous Value on the Line</h1>
+  <p class="lead">Simultaneous zero-float integer/<code>Fraction</code> improvements on both endpoints of Alpern's (1995) symmetric rendezvous value <code>R</code> (initial separation <code>2</code>, max speed <code>1</code>, conjectured <code>17/4 = 4.25</code>), paired with a <code>1,653</code>-LOC <code>sorry</code>-free Lean 4 continuous-to-discrete reduction.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds">GitHub Repository</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/paper/main.pdf">Manuscript (PDF)</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/verify_d19.py">verify_d19.py</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/lean/GridReduction.lean">GridReduction.lean</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/verify/verification_receipt.json">verification_receipt.json</a>
+  </div>
+
+  <div class="callout">
+    <strong>Plain-English Bottom Line:</strong> Two indistinguishable players start at distance <code>2</code> on the real line with unknown random orientations and move at speed at most <code>1</code>. We tighten the exact certified bracket for their optimal expected meeting time <code>R</code> to <code>[4.248908813926, 4.251882336737]</code> (width <code>0.00297352...</code>)—contracting the peer-reviewed Han–Du–Vera–Zuluaga (2008) bracket by <strong>35.45&times;</strong> and closing <strong>98.89%</strong> of the lower gap to <code>17/4 = 4.25</code>—while proving a non-circular directed-line lower bound <code>R_U &ge; 4.221239890437...</code> and formalizing the continuous-to-discrete Borel-measurable reduction in Lean 4 with zero <code>sorry</code>.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Exact Lower Bound (D=19)</div>
+      <div class="v good">4.248909</div>
+      <div class="s"><code>36497848799 / 8589934592</code> · 0.001091 below 4.25</div>
+    </div>
+    <div class="stat">
+      <div class="k">Exact Upper Bound (M=29)</div>
+      <div class="v accent">4.251882</div>
+      <div class="s"><code>42510684588825889 / 9998085841071226</code></div>
+    </div>
+    <div class="stat">
+      <div class="k">Bracket Contraction</div>
+      <div class="v violet">35.45&times;</div>
+      <div class="s">vs. HDVZ (2008) · 18.16&times; vs. 2026 combined</div>
+    </div>
+    <div class="stat">
+      <div class="k">Lean 4 Reduction</div>
+      <div class="v">1,653 LOC</div>
+      <div class="s"><code>0 sorry</code> · standard axioms only</div>
+    </div>
+  </div>
+
+  <figure>
+    <img src="overview.svg" alt="Exact rational bracket contraction around R = 17/4 = 4.25, two-stage SOS architecture, and Lean 4 bridge">
+    <figcaption><strong>Left:</strong> Exact outward-rounded rational brackets around the Han–Du–Vera–Zuluaga conjecture <code>R = 17/4 = 4.25</code>. <strong>Right:</strong> Stage B overlapping block-diagonal + low-rank SOS over a <code>10,632</code>-leaf adaptive tree (<code>D = 19</code>), Stage A directed-line bootstrap <code>R_U &ge; 9065043639 / 2^31</code>, and the <code>1,653</code>-LOC Lean 4 Borel-measurable reduction plus <code>29</code>-step renewal policy.</figcaption>
+  </figure>
+
+  <h2>1. Headline Exact-Rational Comparison</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th class="num">Lower Bound</th>
+        <th class="num">Upper Bound</th>
+        <th class="num">Width</th>
+        <th class="num">Gain (Ours, <code>D=19</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Han–Du–Vera–Zuluaga (2008)</td>
+        <td class="num"><code>4.152000000</code></td>
+        <td class="num"><code>4.257400000</code></td>
+        <td class="num"><code>0.105400</code></td>
+        <td class="num"><strong>35.45&times; narrower</strong></td>
+      </tr>
+      <tr>
+        <td>Rowland (Nov. 2026)</td>
+        <td class="num">—</td>
+        <td class="num"><code>4.253105483</code></td>
+        <td class="num">—</td>
+        <td class="num"><code>-0.001223</code> UB</td>
+      </tr>
+      <tr>
+        <td>Master (Nov. 28, 2026)</td>
+        <td class="num">—</td>
+        <td class="num"><code>4.252998014</code></td>
+        <td class="num">—</td>
+        <td class="num"><code>-0.001116</code> UB</td>
+      </tr>
+      <tr>
+        <td>Tanaka (Dec. 5, 2026, Lean 4)</td>
+        <td class="num"><code>4.199000000</code></td>
+        <td class="num"><code>4.254520000</code></td>
+        <td class="num"><code>0.055520</code></td>
+        <td class="num"><strong>18.67&times; narrower</strong></td>
+      </tr>
+      <tr>
+        <td>Best prior combined (Tanaka / Master)</td>
+        <td class="num"><code>4.199000000</code></td>
+        <td class="num"><code>4.252998014</code></td>
+        <td class="num"><code>0.053998</code></td>
+        <td class="num"><strong>18.16&times; narrower</strong></td>
+      </tr>
+      <tr>
+        <td>This work v1 — uniform <code>M = 15</code> (<code>verify.py</code>)</td>
+        <td class="num"><code>4.231326970</code></td>
+        <td class="num"><code>4.251882337</code></td>
+        <td class="num"><code>0.020555</code></td>
+        <td class="num">6.91&times; narrower</td>
+      </tr>
+      <tr>
+        <td>This work v1 — adaptive <code>T &isin; [9, 20]</code> (<code>verify_adaptive.py</code>)</td>
+        <td class="num"><code>4.236396767</code></td>
+        <td class="num"><code>4.251882337</code></td>
+        <td class="num"><code>0.015486</code></td>
+        <td class="num">5.21&times; narrower</td>
+      </tr>
+      <tr>
+        <td><strong>This work v2 — exact <code>D=19</code> overlapping SOS (<code>verify_d19.py</code>)</strong></td>
+        <td class="num pill-good">4.248908814</td>
+        <td class="num pill-good">4.251882337</td>
+        <td class="num pill-good">0.002974</td>
+        <td class="num pill-good">Flagship exact bracket</td>
+      </tr>
+      <tr>
+        <td class="pill-muted">Exploratory FP64 only (unquantized <code>dualD20</code>, <code>r=6144</code>)</td>
+        <td class="num pill-muted">4.24917677 (FP64)</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="pill-muted">Not zero-float certified</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Core Methodological Advances &amp; Certificate Inventory</h2>
+  <ul>
+    <li><strong>Negative-drift distance-preserving renewal upper bound (<code>policy_R29_int.tsv</code>):</strong> Replaces prior <code>M=24</code> return-home (<code>x_M = 0</code>) blocks with negative-drift blocks (<code>x_1 = +1, x_29 = -1</code>). By the Intermediate Value Theorem, <code>opp_surv = 0</code> across all <code>51,840,000</code> signed pairs over <code>3,600</code> words (weights summing to <code>99,999,997</code>), preserving separation <code>+2</code> for exact renewal: <code>R &le; 42510684588825889 / 9998085841071226</code>.</li>
+    <li><strong>Directed-line bootstrap (<code>cert_RU_n12_int32.npz</code>, Stage A):</strong> Word-negation-symmetric SOS factors <code>Up, Um &isin; Z^{176 &times; 2048}</code> at <code>n = 12</code>, <code>D_u = 2^16</code>, seed <code>r_0 = 4318/1024</code> prove <code>R_U &ge; 9065043639 / 2147483648 = 4.221239890437... &gt; 4322/1024</code>.</li>
+    <li><strong>Overlapping 2-layer block + low-rank SOS on adaptive tree (<code>verify_d19.py</code>, Stage B):</strong> Combines exact 4-case joint 2-Lipschitz continuation, zero-leakage hierarchical subtree <code>R_U</code> weights (<code>&alpha;_17 = 3/10, &alpha;_18 = 4/10, &alpha;_19 = 3/10</code>) over <code>ptree_D19_N10632</code> (<code>10,632</code> leaves, depths <code>7..19</code>), rank-<code>1,536</code> global SOS factor <code>U</code>, and overlapping <code>2 &times; 256 &times; 256</code> block-diagonal layers (<code>K_A = 42, K_B = 43</code>) at <code>D_q = 2^17</code> to prove <code>R &ge; 36497848799 / 8589934592</code>.</li>
+    <li><strong>Lean 4 continuous-to-discrete bridge (<code>lean/</code>):</strong> <code>GridReduction.lean</code> (<code>882</code> LOC), <code>opg-rendezvous-on-a-line.R1.H1.R1.lean</code> (<code>684</code> LOC), and <code>opg-rendezvous-on-a-line.R1.H1.R1.H1.lean</code> (<code>87</code> LOC) close the simultaneous-diagonal tie-breaking and Borel-measurability gap via the closed-form staircase <code>gridU</code> and <code>hitsCell_iff_exists_rat</code>, compiling with <code>0 sorry</code> and standard axioms <code>[propext, Classical.choice, Quot.sound]</code>.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Certificate Artifact</th>
+        <th>Verifier</th>
+        <th>Dimensions / Structure</th>
+        <th class="num">Exact Certified Bound</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>policy_R29_int.tsv</code></td>
+        <td><code>verify.py</code></td>
+        <td><code>M = 29</code>, <code>3,600</code> words, <code>opp_surv = 0</code></td>
+        <td class="num"><code>R &le; 42510684588825889 / 9998085841071226</code></td>
+      </tr>
+      <tr>
+        <td><code>cert_U_B15_int32.npy</code></td>
+        <td><code>verify.py</code></td>
+        <td>Uniform <code>M = 15</code>, <code>192 &times; 16,384</code>, <code>D = 2^17</code></td>
+        <td class="num"><code>R &ge; 36346821913 / 8589934592</code></td>
+      </tr>
+      <tr>
+        <td><code>cert_adaptive_T20_int32.npz</code></td>
+        <td><code>verify_adaptive.py</code></td>
+        <td>Adaptive <code>d &isin; [9,20]</code>, <code>192 &times; 20,956</code>, <code>D = 2^17</code></td>
+        <td class="num"><code>R &ge; 568599549 / 134217728</code></td>
+      </tr>
+      <tr>
+        <td><code>cert_RU_n12_int32.npz</code></td>
+        <td><code>verify_d19.py</code> (A)</td>
+        <td>Directed <code>n = 12</code>, <code>r = (176,176)</code>, <code>D_u = 2^16</code></td>
+        <td class="num"><code>R_U &ge; 9065043639 / 2147483648</code></td>
+      </tr>
+      <tr>
+        <td><code>cert_D19_U_int32.npz</code> + <code>cert_D19_blocks_int32.npz</code></td>
+        <td><code>verify_d19.py</code> (B)</td>
+        <td>Adaptive <code>d &isin; [7,19]</code>, <code>N = 10,632</code>, <code>r = 1,536</code> + <code>256&times;256</code> blocks</td>
+        <td class="num"><code>R &ge; 36497848799 / 8589934592</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Assumptions, Verification &amp; How to Challenge / Reproduce</h2>
+  <div class="callout scope">
+    <strong>Scope &amp; Conjecture Status:</strong> The Han–Du–Vera–Zuluaga conjecture <code>R = 17/4 = 4.25</code> remains open (exact gap <code>0.001091</code> below, <code>0.001882</code> above). The exploratory <code>dualD20</code> FP64 diagnostic (<code>4.24917677</code>) is not zero-float certified and is excluded from the certified bracket.
+  </div>
+  <ul>
+    <li><strong>Bit-exact integer arithmetic:</strong> Every SOS certificate asserts <code>max ||col||_2^2 &lt; 2^52</code> so binary64 DGEMM products are exact integers with zero ULP rounding, checks zero fractional parts entrywise, enforces <code>&lt; 2^62</code> <code>int64</code> overflow bounds, and re-verifies argmin pairs plus <code>200</code> stratified pairs (<code>100</code> in Stage A) in pure arbitrary-precision Python <code>int</code> arithmetic.</li>
+    <li><strong>What would falsify or challenge this:</strong> (1) Any assertion failure in <code>verify_d19.py</code>, <code>verify.py</code>, or <code>verify_adaptive.py</code> (Kraft completeness, non-zero fractional Gram entry, integer slack mismatch); (2) a discrepancy between <code>OMA.S_opg_rendezvous_on_a_line.rendezvousValue</code> in <code>open-math-agents</code> and Alpern's continuous formulation; or (3) note that migrating the large finite <code>10,632 &times; 10,632</code> integer Gram check from Python into the Lean 4 kernel remains open engineering follow-up.</li>
+  </ul>
+  <pre><code># Flagship v2 exact D=19 overlapping SOS + Stage A R_U (~30s CPU, Python 3 + NumPy):
+python3 verify_d19.py
+
+# v1 baseline check (~11s): R29 upper bound + uniform M=15 lower bound:
+python3 verify.py
+
+# v1 adaptive prefix-tree check (~70s): depths 9..20 (N=20,956 leaves):
+python3 verify_adaptive.py</code></pre>
+
+  <footer>
+    Author: Josh Roberts · Code, Lean 4 formalization, and exact certificates under Apache-2.0; manuscript prose under CC-BY-4.0. Built with <a href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/FINDINGS.md">FINDINGS.md</a>, <a href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/audit/MANUSCRIPT_QA_SIGNOFF.md">MANUSCRIPT_QA_SIGNOFF.md</a>, and <a href="https://github.com/jrobert1430-cyber/symmetric-rendezvous-line-bounds/blob/main/lean/README.md">lean/README.md</a>.
+  </footer>
+</main>
+</body>
+</html>
